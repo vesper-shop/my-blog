@@ -40,6 +40,7 @@ export default defineConfig({
       redact_query_string: true,
       logs: { enabled: true, invocation_logs: true },
       traces: { enabled: true },
+      issues: { enabled: true },
     },
   },
 });
