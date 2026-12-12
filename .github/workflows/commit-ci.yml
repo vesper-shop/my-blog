@@ -7,7 +7,7 @@ on:
 
 jobs:
   check:
-    name: Check, Build & Dry Run
+    name: Check, Test, E2E & Build
     runs-on: ubuntu-latest
 
     steps:
@@ -28,6 +28,9 @@ jobs:
 
       - name: Test
         run: pnpm test
+
+      - name: E2E
+        run: pnpm test:e2e
 
       - name: Production build
         run: pnpm build
