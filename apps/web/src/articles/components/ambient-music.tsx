@@ -3,7 +3,7 @@ import { Music, Pause, Play, SkipForward } from "@my-knowledge/ui/icons";
 
 import type { InterfaceMessages } from "@/i18n/registry";
 
-const trackOrigin = "https://img.you-find.me/minecraft/music/game/";
+const trackOrigin = "https://img.yiming1234.cn/minecraft/music/game/";
 
 const tracks = [
   { file: "sweden", title: "Sweden" },

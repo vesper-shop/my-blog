@@ -49,7 +49,7 @@ for (const [browserLocale, language, nextLanguage, button] of [
 }
 
 test("plays a random calm track from the floating music pill", async ({ page }, testInfo) => {
-  await page.route("https://img.you-find.me/minecraft/music/game/*.ogg", async (route) =>
+  await page.route("https://img.yiming1234.cn/minecraft/music/game/*.ogg", async (route) =>
     route.fulfill({
       contentType: "audio/mpeg",
       body: await readFile(new URL("../fixtures/media/audio.mp3", import.meta.url)),
