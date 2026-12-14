@@ -12,7 +12,7 @@ const repositoryCache = vi.hoisted(() => ({
 const articleRow = vi.hoisted(() => vi.fn());
 const principal = vi.hoisted(() => vi.fn());
 vi.mock("cloudflare:workers", () => ({
-  env: { SITE_URL: "https://knowledge.you-find.me", KNOWLEDGE_CACHE: repositoryCache },
+  env: { SITE_URL: "https://knowledge.kawa.ee", KNOWLEDGE_CACHE: repositoryCache },
 }));
 vi.mock("../../../src/auth/owner", () => ({ getPrincipal: principal }));
 vi.mock("../../../src/articles/persistence/document", () => ({ getArticleRow: articleRow }));
@@ -192,10 +192,10 @@ it("resolves same-site URLs to authorized UUID links without a provider fetch", 
   const result = await readEmbed({
     kind: "articleList",
     align: "wide",
-    urls: ["https://knowledge.you-find.me/articles/article-123"],
+    urls: ["https://knowledge.kawa.ee/articles/article-123"],
   });
   expect(articleRow).toHaveBeenCalledWith(
-    expect.objectContaining({ SITE_URL: "https://knowledge.you-find.me" }),
+    expect.objectContaining({ SITE_URL: "https://knowledge.kawa.ee" }),
     "owner",
     "article-123",
   );
@@ -212,10 +212,10 @@ it("keeps missing or unauthorized article targets non-clickable", async () => {
   const result = await readEmbed({
     kind: "articleList",
     align: "wide",
-    urls: ["https://knowledge.you-find.me/articles/private-id"],
+    urls: ["https://knowledge.kawa.ee/articles/private-id"],
   });
   expect(articleRow).toHaveBeenCalledWith(
-    expect.objectContaining({ SITE_URL: "https://knowledge.you-find.me" }),
+    expect.objectContaining({ SITE_URL: "https://knowledge.kawa.ee" }),
     "anonymous",
     "private-id",
   );
@@ -227,8 +227,8 @@ it.each([
   "https://example.com/story",
   "https://example.com/articles/real-slug",
   "https://example.com/articles/%FF",
-  "https://knowledge.you-find.me.example.com/articles/real-slug",
-  "https://knowledge.you-find.me/explore",
+  "https://knowledge.kawa.ee.example.com/articles/real-slug",
+  "https://knowledge.kawa.ee/explore",
 ])("does not fetch or link unsupported article target %s", async (url) => {
   const fetcher = vi.fn();
   vi.stubGlobal("fetch", fetcher);
@@ -254,8 +254,8 @@ it("resolves article-list URLs through authorized metadata and web routes", asyn
     kind: "articleList",
     align: "wide",
     urls: [
-      "https://knowledge.you-find.me/articles/real-slug",
-      "https://knowledge.you-find.me/articles/private-slug",
+      "https://knowledge.kawa.ee/articles/real-slug",
+      "https://knowledge.kawa.ee/articles/private-slug",
     ],
   });
   const text = JSON.stringify(tree);

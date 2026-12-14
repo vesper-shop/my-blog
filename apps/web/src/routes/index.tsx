@@ -67,7 +67,7 @@ function HomePage() {
         <a href="https://t.me/yiming1234" target="_blank" rel="noopener noreferrer">
           Telegram
         </a>
-        <a href="https://design.you-find.me" target="_blank" rel="noopener noreferrer">
+        <a href="https://design.kawa.ee" target="_blank" rel="noopener noreferrer">
           Design
         </a>
         <a href="/rss.xml">RSS</a>

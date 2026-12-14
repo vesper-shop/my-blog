@@ -1,7 +1,7 @@
 <div align="center">
   <h1>my knowledge</h1>
   <p>A quiet blog built around finished writing.</p>
-  <p><a href="https://knowledge.you-find.me">knowledge.you-find.me</a></p>
+  <p><a href="https://knowledge.kawa.ee">knowledge.kawa.ee</a></p>
 </div>
 
 <picture>
@@ -14,7 +14,7 @@
 - **Focused reading** — narrow pages, shareable links, light and dark themes
 - **Expressive Markdown** — math, footnotes, diagrams, repository cards and media
 - **Multilingual** — Chinese, with optional English and Japanese editions
-- **Open API and MCP** — `https://knowledge.you-find.me/api/mcp`, signed in through Vesper
+- **Open API and MCP** — `https://knowledge.kawa.ee/api/mcp`, signed in through Vesper
 
 ## Develop
 

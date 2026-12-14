@@ -14,7 +14,7 @@ test("renders selected stickers inline and preserves shortcode examples", async 
   page.on("pageerror", (error) => errors.push(error.message));
   // The local rate-limit fixture header must never reach third-party Cloudflare hosts.
   await page.route(
-    /^https:\/\/(?:knowledge\.you-find\.me|assets\.stickers\.wiki)\//u,
+    /^https:\/\/(?:knowledge\.kawa\.ee|assets\.stickers\.wiki)\//u,
     async (route) => {
       const headers = { ...route.request().headers() };
       delete headers["cf-connecting-ip"];

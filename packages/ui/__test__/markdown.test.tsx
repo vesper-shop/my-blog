@@ -424,8 +424,8 @@ it("keeps an invalid embed diagnostic inside the block and renders the remaining
 });
 
 it.each([
-  "https://knowledge.you-find.me/articles/resolved-slug",
-  "url: https://knowledge.you-find.me/articles/resolved-slug",
+  "https://knowledge.kawa.ee/articles/resolved-slug",
+  "url: https://knowledge.kawa.ee/articles/resolved-slug",
 ])("resolves article metadata for %s", async (source) => {
   const read = vi.fn(async (embed: MarkdownEmbed) =>
     renderMarkdownEmbed(embed, {
@@ -450,7 +450,7 @@ it.each([
   expect(read).toHaveBeenCalledWith({
     kind: "articleList",
     align: "wide",
-    urls: ["https://knowledge.you-find.me/articles/resolved-slug"],
+    urls: ["https://knowledge.kawa.ee/articles/resolved-slug"],
   });
   expect(html).toContain('href="/articles/resolved-slug"');
   expect(html).toContain("Automatic title");

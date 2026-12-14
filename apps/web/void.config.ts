@@ -10,14 +10,14 @@ export default defineConfig({
   worker: {
     compatibility_date: "2026-08-16",
     compatibility_flags: ["nodejs_compat", "global_fetch_strictly_public"],
-    vars: { SITE_URL: test ? "http://127.0.0.1:8787" : "https://knowledge.you-find.me" },
+    vars: { SITE_URL: test ? "http://127.0.0.1:8787" : "https://knowledge.kawa.ee" },
   },
   cloudflare: {
     name: test ? "my-knowledge-test" : "my-knowledge",
     main: "./src/server.ts",
     workers_dev: false,
     preview_urls: false,
-    routes: test ? [] : [{ pattern: "knowledge.you-find.me", custom_domain: true }],
+    routes: test ? [] : [{ pattern: "knowledge.kawa.ee", custom_domain: true }],
     assets: { binding: "ASSETS" },
     version_metadata: { binding: "CF_VERSION_METADATA" },
     r2_buckets: [
