@@ -1,8 +1,8 @@
 import { useContext, useEffect, useState, type ReactNode } from "react";
 import { ArticleReturnContext } from "./reading-trail";
-import { Share2, Pencil, Undo2 } from "@my-knowledge/ui/icons";
+import { Share2, Pencil, Undo2 } from "@my-blog/ui/icons";
 
-import { toast } from "@my-knowledge/ui/components/toast";
+import { toast } from "@my-blog/ui/components/toast";
 
 import { IntentLink } from "@/shell/intent-link";
 

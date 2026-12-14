@@ -1,6 +1,6 @@
 import { expect, it } from "vite-plus/test";
 
-import { isSession } from "@/auth/vesper";
+import { isSession } from "@/auth/account";
 
 const cache = { get: async (key: string) => (key === "session:good" ? "owner" : null) };
 

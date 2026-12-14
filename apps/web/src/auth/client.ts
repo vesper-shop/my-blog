@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { z } from "zod";
 
 const profileSchema = z.object({
-  handle: z.string(),
   name: z.string(),
   image: z.string().nullable(),
 });

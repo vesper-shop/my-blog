@@ -2,7 +2,7 @@ import { getCookie } from "@tanstack/react-start/server";
 import { env } from "cloudflare:workers";
 
 import type { Principal } from "@/auth/types";
-import { isOwner, isSession, PROFILE_KEY, SESSION_COOKIE } from "@/auth/vesper";
+import { isOwner, isSession, PROFILE_KEY, SESSION_COOKIE } from "@/auth/account";
 import { requestCache } from "@/request";
 
 export const getPrincipal = requestCache(async (): Promise<Principal> => {

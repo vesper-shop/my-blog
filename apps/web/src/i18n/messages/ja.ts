@@ -12,7 +12,7 @@ export const ja = {
     theme: "テーマを切り替える",
     accountMenu: "アカウントメニューを開く",
     signOut: "ログアウト",
-    signIn: "Vesper でサインイン",
+    signIn: "サインイン",
     signInFailed: "ログインを開始できませんでした。もう一度お試しください。",
     signOutFailed: "ログアウトできませんでした。もう一度お試しください。",
   },

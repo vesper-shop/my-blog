@@ -1,7 +1,7 @@
-import { buttonVariants } from "@my-knowledge/ui/components/button";
-import { Toaster } from "@my-knowledge/ui/components/toast";
-import { Plus } from "@my-knowledge/ui/icons";
-import { themeStorageKey } from "@my-knowledge/ui/lib/theme";
+import { buttonVariants } from "@my-blog/ui/components/button";
+import { Toaster } from "@my-blog/ui/components/toast";
+import { Plus } from "@my-blog/ui/icons";
+import { themeStorageKey } from "@my-blog/ui/lib/theme";
 import { createRootRoute, HeadContent, Link, Outlet, Scripts } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { env } from "cloudflare:workers";

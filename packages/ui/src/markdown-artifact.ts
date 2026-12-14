@@ -1,4 +1,4 @@
-import type { MarkdownEmbed } from "@my-knowledge/content";
+import type { MarkdownEmbed } from "@my-blog/content";
 import { z } from "zod";
 
 export type DeferredEmbed = Extract<

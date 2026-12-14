@@ -1,5 +1,5 @@
-import { Button } from "@my-knowledge/ui/components/button";
-import { Languages } from "@my-knowledge/ui/icons";
+import { Button } from "@my-blog/ui/components/button";
+import { Languages } from "@my-blog/ui/icons";
 import { useRouter } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { setCookie } from "@tanstack/react-start/server";

@@ -1,14 +1,13 @@
-import { Avatar, AvatarFallback, AvatarImage } from "@my-knowledge/ui/components/avatar";
-import { Button } from "@my-knowledge/ui/components/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@my-blog/ui/components/avatar";
+import { Button } from "@my-blog/ui/components/button";
 import {
   Popover,
   PopoverContent,
-  PopoverDescription,
   PopoverHeader,
   PopoverTitle,
   PopoverTrigger,
-} from "@my-knowledge/ui/components/popover";
-import { LogIn, LogOut } from "@my-knowledge/ui/icons";
+} from "@my-blog/ui/components/popover";
+import { LogIn, LogOut } from "@my-blog/ui/icons";
 import { useEffect, useState } from "react";
 
 import { signIn as startSignIn, signOut as endSignOut, useOwner } from "@/auth/client";
@@ -71,14 +70,11 @@ export function AuthAction({ messages }: { messages: InterfaceMessages["shell"] 
           <PopoverHeader>
             <a
               className="text-center hover:text-foreground"
-              href={`https://${profile.handle}.noted-this.date/`}
+              href="https://auth.yiming1234.cn/"
               rel="noreferrer"
               target="_blank"
             >
               <PopoverTitle>{profile.name}</PopoverTitle>
-              <PopoverDescription className="max-w-52 truncate">
-                @{profile.handle}
-              </PopoverDescription>
             </a>
           </PopoverHeader>
         )}

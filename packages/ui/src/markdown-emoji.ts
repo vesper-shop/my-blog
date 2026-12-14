@@ -1,7 +1,7 @@
 import type { ElementContent, Root } from "hast";
 import type { Plugin } from "unified";
 import { SKIP, visit } from "unist-util-visit";
-import { imageEmojis, type ImageEmoji } from "@my-knowledge/content";
+import { imageEmojis, type ImageEmoji } from "@my-blog/content";
 
 export const markdownEmoji: Plugin<[ReadonlyMap<string, ImageEmoji>?], Root> =
   (catalog = imageEmojis) =>

@@ -1,5 +1,5 @@
-import { Button, buttonVariants } from "@my-knowledge/ui/components/button";
-import { ArrowLeft, RefreshCw } from "@my-knowledge/ui/icons";
+import { Button, buttonVariants } from "@my-blog/ui/components/button";
+import { ArrowLeft, RefreshCw } from "@my-blog/ui/icons";
 import { Link, useRouter } from "@tanstack/react-router";
 
 export function ErrorPage() {

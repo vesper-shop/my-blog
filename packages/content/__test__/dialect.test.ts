@@ -146,14 +146,14 @@ it("rejects superseded article fields instead of accepting overrides", () => {
 
 it("parses only explicit article fences as URL lists", () => {
   const source =
-    "https://knowledge.kawa.ee/articles/one\n- https://knowledge.kawa.ee/articles/two\nhttps://knowledge.kawa.ee/articles/one";
+    "https://blog.kawa.ee/articles/one\n- https://blog.kawa.ee/articles/two\nhttps://blog.kawa.ee/articles/one";
   expect(parseMarkdownEmbed("embed:article", source)).toEqual({
     kind: "articleList",
     align: "wide",
     urls: [
-      "https://knowledge.kawa.ee/articles/one",
-      "https://knowledge.kawa.ee/articles/two",
-      "https://knowledge.kawa.ee/articles/one",
+      "https://blog.kawa.ee/articles/one",
+      "https://blog.kawa.ee/articles/two",
+      "https://blog.kawa.ee/articles/one",
     ],
   });
   expect(parseMarkdownEmbed("text", source)).toBeUndefined();
@@ -204,7 +204,7 @@ it("rejects duplicate, unknown and empty article-list alignment", () => {
 });
 
 it("normalizes workspace url fields to article lists and rejects mixed or duplicate targets", () => {
-  const url = "https://knowledge.kawa.ee/articles/%E6%96%87%E7%AB%A0";
+  const url = "https://blog.kawa.ee/articles/%E6%96%87%E7%AB%A0";
   expect(parseMarkdownEmbed("embed:article", `url: "${url}"\nalign: narrow`)).toEqual({
     kind: "articleList",
     urls: [url],

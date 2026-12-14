@@ -1,4 +1,4 @@
-import type { StructuredBlockLabels } from "@my-knowledge/ui/structured-block.types";
+import type { StructuredBlockLabels } from "@my-blog/ui/structured-block.types";
 
 import type { InterfaceMessages } from "@/i18n/registry";
 

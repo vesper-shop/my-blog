@@ -1,4 +1,4 @@
-import { MAX_TAGS, tagSchema } from "@my-knowledge/content";
+import { MAX_TAGS, tagSchema } from "@my-blog/content";
 import { z } from "zod";
 
 const expectedHashSchema = z.string().regex(/^[a-f0-9]{64}$/u);

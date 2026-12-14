@@ -7,7 +7,7 @@ import {
   QuotedTweet,
 } from "react-tweet";
 import type { Tweet } from "react-tweet/api";
-import type { MarkdownEmbed } from "@my-knowledge/content";
+import type { MarkdownEmbed } from "@my-blog/content";
 
 import { postDateFormat } from "./markdown-embeds";
 import { PostText, type PostTextLabels } from "./post-text";

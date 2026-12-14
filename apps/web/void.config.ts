@@ -10,20 +10,23 @@ export default defineConfig({
   worker: {
     compatibility_date: "2026-08-16",
     compatibility_flags: ["nodejs_compat", "global_fetch_strictly_public"],
-    vars: { SITE_URL: test ? "http://127.0.0.1:8787" : "https://knowledge.kawa.ee" },
+    vars: {
+      SITE_URL: test ? "http://127.0.0.1:8787" : "https://blog.kawa.ee",
+      OWNER_ID: "H28WOLHjZncQc43RDsdqapZN1CuP5war",
+    },
   },
   cloudflare: {
-    name: test ? "my-knowledge-test" : "my-knowledge",
+    name: test ? "my-blog-test" : "my-blog",
     main: "./src/server.ts",
     workers_dev: false,
     preview_urls: false,
-    routes: test ? [] : [{ pattern: "knowledge.kawa.ee", custom_domain: true }],
+    routes: test ? [] : [{ pattern: "blog.kawa.ee", custom_domain: true }],
     assets: { binding: "ASSETS" },
     version_metadata: { binding: "CF_VERSION_METADATA" },
     r2_buckets: [
       {
         binding: "KNOWLEDGE_BUCKET",
-        bucket_name: test ? "my-knowledge-test" : "cherry-studio",
+        bucket_name: test ? "my-blog-test" : "cherry-studio",
         remote: !test,
       },
     ],

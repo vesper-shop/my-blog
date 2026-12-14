@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import { cn } from "@my-knowledge/ui/lib/cn";
+import { cn } from "@my-blog/ui/lib/cn";
 
 function Card({
   className,

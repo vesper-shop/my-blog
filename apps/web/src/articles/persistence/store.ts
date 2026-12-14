@@ -1,4 +1,4 @@
-import { translationLocaleSchema, visibilitySchema } from "@my-knowledge/content";
+import { translationLocaleSchema, visibilitySchema } from "@my-blog/content";
 import { z } from "zod";
 
 import { requestCache } from "@/request";

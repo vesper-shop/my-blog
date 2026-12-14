@@ -1,4 +1,4 @@
-import type { ArticleSummary } from "@my-knowledge/content";
+import type { ArticleSummary } from "@my-blog/content";
 import { describe, expect, it } from "vite-plus/test";
 
 import { createLlmsText, createRssFeed } from "@/discovery/publications";
@@ -45,7 +45,7 @@ describe("public discovery serialization", () => {
   it("creates a concise Markdown index and excludes private input", () => {
     const text = createLlmsText([publicArticle, privateArticle], origin);
 
-    expect(text).toContain("# my knowledge");
+    expect(text).toContain("# my blog");
     expect(text).toContain(
       "- [REST API](https://knowledge.example/api/openapi.json): https://knowledge.example/api for articles",
     );

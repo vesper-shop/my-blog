@@ -1,4 +1,4 @@
-import type { ArticleSummary } from "@my-knowledge/content";
+import type { ArticleSummary } from "@my-blog/content";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vite-plus/test";
 import { ArticleList } from "@/articles/components/article-list";

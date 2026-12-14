@@ -1,4 +1,4 @@
-import { jsonCanvasSchema } from "@my-knowledge/content";
+import { jsonCanvasSchema } from "@my-blog/content";
 import { useId } from "react";
 
 import type { CanvasBlockProps } from "./structured-block.types";

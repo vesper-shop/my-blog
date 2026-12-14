@@ -1,4 +1,4 @@
-import type { Visibility } from "@my-knowledge/content";
+import type { Visibility } from "@my-blog/content";
 
 import { InvalidArticleInputError } from "./input-error";
 import { getArticleById } from "./persistence/document";

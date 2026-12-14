@@ -14,8 +14,8 @@
   "rtl": false,
   "aliases": {
     "components": "@/components",
-    "utils": "@my-knowledge/ui/lib/cn",
-    "ui": "@my-knowledge/ui/components",
+    "utils": "@my-blog/ui/lib/cn",
+    "ui": "@my-blog/ui/components",
     "lib": "@/lib",
     "hooks": "@/hooks"
   },

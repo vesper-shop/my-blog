@@ -1,7 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
-import { Button } from "@my-knowledge/ui/components/button";
-import { Search, ArrowRight } from "@my-knowledge/ui/icons";
-import { Input } from "@my-knowledge/ui/components/input";
+import { Button } from "@my-blog/ui/components/button";
+import { Search, ArrowRight } from "@my-blog/ui/icons";
+import { Input } from "@my-blog/ui/components/input";
 
 import type { InterfaceMessages } from "@/i18n/registry";
 

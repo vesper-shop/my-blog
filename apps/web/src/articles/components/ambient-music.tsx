@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Music, Pause, Play, SkipForward } from "@my-knowledge/ui/icons";
+import { Music, Pause, Play, SkipForward } from "@my-blog/ui/icons";
 
 import type { InterfaceMessages } from "@/i18n/registry";
 

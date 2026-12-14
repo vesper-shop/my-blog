@@ -1,5 +1,5 @@
 @import "katex/dist/katex.min.css";
-@import "@my-knowledge/ui/styles.css";
+@import "@my-blog/ui/styles.css";
 @import "./layout.css";
 
 @layer components {

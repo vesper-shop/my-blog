@@ -1,4 +1,4 @@
-import type { MarkdownEmbed } from "@my-knowledge/content";
+import type { MarkdownEmbed } from "@my-blog/content";
 import type { Tweet } from "react-tweet/api";
 import { siTelegram } from "simple-icons";
 import { layoutArchitecture } from "./architecture";

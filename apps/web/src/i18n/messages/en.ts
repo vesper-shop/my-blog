@@ -12,7 +12,7 @@ export const en = {
     theme: "Switch theme",
     accountMenu: "Open account menu",
     signOut: "Sign out",
-    signIn: "Sign in with Vesper",
+    signIn: "Sign in",
     signInFailed: "Sign-in could not be started. Please try again.",
     signOutFailed: "Sign-out failed. Please try again.",
   },

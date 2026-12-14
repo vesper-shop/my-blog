@@ -1,4 +1,4 @@
-import { articleTextSchema, type ArticleText } from "@my-knowledge/content";
+import { articleTextSchema, type ArticleText } from "@my-blog/content";
 const cacheTtl = 86_400;
 
 export type ArticleCache = {

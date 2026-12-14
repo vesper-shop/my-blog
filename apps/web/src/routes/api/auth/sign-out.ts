@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { getCookie } from "@tanstack/react-start/server";
 import { env } from "cloudflare:workers";
 
-import { endSession, SESSION_COOKIE } from "@/auth/vesper";
+import { endSession, SESSION_COOKIE } from "@/auth/account";
 
 export const Route = createFileRoute("/api/auth/sign-out")({
   server: {

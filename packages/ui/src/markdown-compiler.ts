@@ -19,7 +19,7 @@ import {
   parseMarkdownEmbed,
   sha256Hex,
   type MarkdownEmbed,
-} from "@my-knowledge/content";
+} from "@my-blog/content";
 
 import {
   compiledMarkdownSchema,

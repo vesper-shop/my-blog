@@ -1,11 +1,7 @@
 import type { RootContent } from "mdast";
 import { expect, it, vi } from "vite-plus/test";
 import { renderToStaticMarkup } from "react-dom/server";
-import {
-  parseArticleDocument,
-  serializeArticleDocument,
-  markdownParser,
-} from "@my-knowledge/content";
+import { parseArticleDocument, serializeArticleDocument, markdownParser } from "@my-blog/content";
 import { renderMarkdown } from "./render";
 
 const labels = {
@@ -42,7 +38,7 @@ const dialects = [
     "media",
     "type: audio\nsrc: https://github.com/Pleasurecruise/pleasure1234/blob/main/public/cat.mp3\nalign: narrow",
   ],
-  ["article", "url: https://knowledge.kawa.ee/articles/example\nalign: narrow"],
+  ["article", "url: https://blog.kawa.ee/articles/example\nalign: narrow"],
   [
     "quote",
     "author: Project notes\nurl: https://example.com/source\n---\nKeep the knowledge and its context.",

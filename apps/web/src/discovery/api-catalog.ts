@@ -1,4 +1,4 @@
-import { articleSchema, articleTextSchema } from "@my-knowledge/content";
+import { articleSchema, articleTextSchema } from "@my-blog/content";
 import { z } from "zod";
 
 import {

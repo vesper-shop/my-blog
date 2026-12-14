@@ -1,4 +1,4 @@
-import { type ArticleSummary, normalizeLocale, visibilitySchema } from "@my-knowledge/content";
+import { type ArticleSummary, normalizeLocale, visibilitySchema } from "@my-blog/content";
 import { z } from "zod";
 
 import type { ArticleRow, ArticleTranslationRow } from "./store";

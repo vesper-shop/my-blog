@@ -150,7 +150,7 @@ test("shows owner-only knowledge, visibility, and deletion controls", async ({ p
   }
 
   await page.goto("/articles/33333333-3333-4333-8333-333333333333");
-  await expect(page).toHaveTitle("Article not found · my knowledge");
+  await expect(page).toHaveTitle("Article not found · my blog");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/u);
   await expect(page.locator('meta[property="og:image"]')).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Private deletion fixture" })).toBeVisible();
@@ -217,7 +217,7 @@ test("expands owner controls beside the preferences", async ({ page }, testInfo)
   await page.screenshot({ path: testInfo.outputPath("owner-header.png") });
 });
 
-test("points unauthenticated REST and MCP clients at Vesper", async ({
+test("points unauthenticated REST and MCP clients at my-auth", async ({
   request,
   baseURL,
 }, testInfo) => {
@@ -226,8 +226,8 @@ test("points unauthenticated REST and MCP clients at Vesper", async ({
     .object({ resource: z.string(), authorization_servers: z.array(z.string()) })
     .parse(await (await request.get("/.well-known/oauth-protected-resource")).json());
   expect(metadata).toMatchObject({
-    resource: "https://knowledge.kawa.ee",
-    authorization_servers: ["https://noted-this.date/api/auth"],
+    resource: "https://blog.kawa.ee",
+    authorization_servers: ["https://auth.yiming1234.cn/api/auth"],
   });
 
   const rest = await request.get("/api/articles?limit=1", {
@@ -251,7 +251,7 @@ test("previews Markdown dialects beside the source", async ({ page }, testInfo) 
   await page.getByLabel("一句话摘要").fill("这是编辑器流程草稿的测试摘要。");
   const source = page.getByRole("textbox", { name: "源码", exact: true });
   const markdown =
-    "## 编辑器标题\n\n**编辑器正文**\n\n| A | B |\n| - | - |\n| 一 | 二 |\n\n> [!tip]- 折叠提示\n> 提示正文\n\n<details>\n<summary>折叠原因</summary>\n\n折叠正文\n\n</details>\n\n```embed:article\nurl: https://knowledge.kawa.ee/articles/example\n```";
+    "## 编辑器标题\n\n**编辑器正文**\n\n| A | B |\n| - | - |\n| 一 | 二 |\n\n> [!tip]- 折叠提示\n> 提示正文\n\n<details>\n<summary>折叠原因</summary>\n\n折叠正文\n\n</details>\n\n```embed:article\nurl: https://blog.kawa.ee/articles/example\n```";
   await source.fill(markdown);
   const preview = page.getByRole("region", { name: "预览", exact: true });
   await preview.locator("details:not(.callout) > summary").click();
@@ -384,7 +384,7 @@ test("keeps article references one-way when the referring article is withdrawn",
       title,
       summary: "An article URL relationship fixture.",
       tags: ["daily"],
-      body: "```embed:article\nurl: https://knowledge.kawa.ee/articles/22222222-2222-4222-8222-222222222222\nalign: narrow\n```",
+      body: "```embed:article\nurl: https://blog.kawa.ee/articles/22222222-2222-4222-8222-222222222222\nalign: narrow\n```",
     },
   });
   expect(created.status()).toBe(201);
@@ -435,7 +435,7 @@ test("renders article-list metadata cards and stages visibility until Save", asy
       title: `Article card editor ${testInfo.project.name}`,
       summary: "Card and visibility fixture",
       tags: ["daily"],
-      body: `${"Reading context before the reference.\n\n".repeat(40)}Articles to read.\n\n\`\`\`embed:article\nhttps://knowledge.kawa.ee/articles/11111111-1111-4111-8111-111111111111\nhttps://knowledge.kawa.ee/articles/22222222-2222-4222-8222-222222222222\n\`\`\``,
+      body: `${"Reading context before the reference.\n\n".repeat(40)}Articles to read.\n\n\`\`\`embed:article\nhttps://blog.kawa.ee/articles/11111111-1111-4111-8111-111111111111\nhttps://blog.kawa.ee/articles/22222222-2222-4222-8222-222222222222\n\`\`\``,
     },
   });
   expect(created.status()).toBe(201);
@@ -556,7 +556,7 @@ test("aligns article, link, audio and video cards at every supported width", asy
   const body = alignments
     .flatMap((align) => [
       `## ${align}`,
-      `\`\`\`embed:article\nalign: ${align}\nurl: https://knowledge.kawa.ee/articles/22222222-2222-4222-8222-222222222222\n\`\`\``,
+      `\`\`\`embed:article\nalign: ${align}\nurl: https://blog.kawa.ee/articles/22222222-2222-4222-8222-222222222222\n\`\`\``,
       `\`\`\`embed:link\nalign: ${align}\nurl: https://example.com/article\n\`\`\``,
       `\`\`\`embed:media\nalign: ${align}\ntype: audio\nsrc: ./media-preview/audio.mp3\n\`\`\``,
       `\`\`\`embed:media\nalign: ${align}\ntype: video\nsrc: ./media-preview/video.mp4\nposter: ./media-preview/cover.svg\n\`\`\``,
@@ -721,7 +721,7 @@ test("edits current translations and redirects missing or stale editions to Chin
   const path = `/articles/${article.id}`;
   for (const locale of ["en", "ja"]) {
     await context.addCookies([
-      { name: "my-knowledge:locale", value: locale, url: "http://127.0.0.1:8787" },
+      { name: "my-blog:locale", value: locale, url: "http://127.0.0.1:8787" },
     ]);
     const before = responseSchema.parse(await (await page.request.get(endpoint)).json()).article;
     await page.goto(`${path}?edit=1`);

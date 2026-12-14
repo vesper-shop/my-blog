@@ -1,4 +1,4 @@
-import { visibilitySchema } from "@my-knowledge/content";
+import { visibilitySchema } from "@my-blog/content";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -8,17 +8,17 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@my-knowledge/ui/components/alert-dialog";
-import { Button } from "@my-knowledge/ui/components/button";
-import { Input } from "@my-knowledge/ui/components/input";
+} from "@my-blog/ui/components/alert-dialog";
+import { Button } from "@my-blog/ui/components/button";
+import { Input } from "@my-blog/ui/components/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@my-knowledge/ui/components/select";
-import { Save, X } from "@my-knowledge/ui/icons";
+} from "@my-blog/ui/components/select";
+import { Save, X } from "@my-blog/ui/icons";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";

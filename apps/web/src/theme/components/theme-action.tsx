@@ -1,6 +1,6 @@
-import { Button } from "@my-knowledge/ui/components/button";
-import { Moon, Sun } from "@my-knowledge/ui/icons";
-import { applyTheme, themeStorageKey, type Theme } from "@my-knowledge/ui/lib/theme";
+import { Button } from "@my-blog/ui/components/button";
+import { Moon, Sun } from "@my-blog/ui/icons";
+import { applyTheme, themeStorageKey, type Theme } from "@my-blog/ui/lib/theme";
 
 import type { InterfaceMessages } from "@/i18n/registry";
 

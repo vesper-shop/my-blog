@@ -1,6 +1,6 @@
-import { Markdown, type CompiledMarkdown } from "@my-knowledge/ui";
-import { compileMarkdown } from "@my-knowledge/ui/markdown-compiler";
-import type { StructuredBlockLabels } from "@my-knowledge/ui/structured-block.types";
+import { Markdown, type CompiledMarkdown } from "@my-blog/ui";
+import { compileMarkdown } from "@my-blog/ui/markdown-compiler";
+import type { StructuredBlockLabels } from "@my-blog/ui/structured-block.types";
 import { useEffect, useState } from "react";
 
 import { ArticleLink } from "./article-link";

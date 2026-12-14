@@ -4,7 +4,7 @@ import {
   type ArticleSummary,
   readArticleDocument,
   resolveLocale,
-} from "@my-knowledge/content";
+} from "@my-blog/content";
 
 import { readArticleCache, writeArticleCache } from "./cache";
 import { authorized } from "./query";

@@ -6,7 +6,7 @@ import {
   serializeArticleDocument,
   translationLocaleSchema,
   type Visibility,
-} from "@my-knowledge/content";
+} from "@my-blog/content";
 
 import { InvalidArticleInputError } from "./input-error";
 import type {

@@ -143,7 +143,7 @@ test("keeps the list visible while an article loads and restores its position", 
   await page.screenshot({ path: testInfo.outputPath("list-after-article-return.png") });
 });
 
-test("signs in through Vesper without a duplicated archive", async ({ page }, testInfo) => {
+test("signs in through my-auth without a duplicated archive", async ({ page }, testInfo) => {
   let signIn: string | undefined;
   await page.route("**/api/auth/sign-in?**", async (route) => {
     signIn = route.request().url();
@@ -154,7 +154,7 @@ test("signs in through Vesper without a duplicated archive", async ({ page }, te
   await page.getByRole("searchbox", { name: "搜索文章" }).focus();
   await expect(page.locator(":focus-visible")).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("search-focused.png") });
-  await page.getByRole("button", { name: "使用 Vesper 登录" }).click();
+  await page.getByRole("button", { name: "登录", exact: true }).click();
   await expect.poll(() => signIn && new URL(signIn).searchParams.get("next")).toBe("/explore");
 });
 

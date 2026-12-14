@@ -1,4 +1,4 @@
-import { canonicalizeTags, type ArticleSummary } from "@my-knowledge/content";
+import { canonicalizeTags, type ArticleSummary } from "@my-blog/content";
 import { z } from "zod";
 
 import type { ArticleListQuery, ArticlePage, TagCount } from "../types";

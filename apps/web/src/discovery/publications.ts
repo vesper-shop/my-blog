@@ -1,4 +1,4 @@
-import type { ArticleSummary } from "@my-knowledge/content";
+import type { ArticleSummary } from "@my-blog/content";
 
 import { siteDescription, siteName } from "@/shell/site";
 

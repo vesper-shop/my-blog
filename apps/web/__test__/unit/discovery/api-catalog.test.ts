@@ -18,7 +18,7 @@ describe("API discovery", () => {
           ],
           "service-doc": [
             {
-              href: "https://github.com/vesper-shop/my-knowledge/blob/main/docs/API.md",
+              href: "https://github.com/vesper-shop/my-blog/blob/main/docs/API.md",
               type: "text/html",
             },
           ],

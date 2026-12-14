@@ -1,9 +1,9 @@
-import type { MarkdownEmbed } from "@my-knowledge/content";
+import type { MarkdownEmbed } from "@my-blog/content";
 import { renderMarkdownEmbed } from "../src/markdown-embeds";
 import { renderToReadableStream, renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { extractHeadings, markdownParser } from "@my-knowledge/content";
+import { extractHeadings, markdownParser } from "@my-blog/content";
 
 import { CanvasBlock } from "../src/canvas-block";
 import { renderMarkdown } from "./render";
@@ -424,8 +424,8 @@ it("keeps an invalid embed diagnostic inside the block and renders the remaining
 });
 
 it.each([
-  "https://knowledge.kawa.ee/articles/resolved-slug",
-  "url: https://knowledge.kawa.ee/articles/resolved-slug",
+  "https://blog.kawa.ee/articles/resolved-slug",
+  "url: https://blog.kawa.ee/articles/resolved-slug",
 ])("resolves article metadata for %s", async (source) => {
   const read = vi.fn(async (embed: MarkdownEmbed) =>
     renderMarkdownEmbed(embed, {
@@ -450,7 +450,7 @@ it.each([
   expect(read).toHaveBeenCalledWith({
     kind: "articleList",
     align: "wide",
-    urls: ["https://knowledge.kawa.ee/articles/resolved-slug"],
+    urls: ["https://blog.kawa.ee/articles/resolved-slug"],
   });
   expect(html).toContain('href="/articles/resolved-slug"');
   expect(html).toContain("Automatic title");

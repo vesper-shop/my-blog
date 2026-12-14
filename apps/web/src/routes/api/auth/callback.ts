@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { env } from "cloudflare:workers";
 
-import { callback, SESSION_COOKIE, SESSION_SECONDS } from "@/auth/vesper";
+import { callback, SESSION_COOKIE, SESSION_SECONDS } from "@/auth/account";
 
 export const Route = createFileRoute("/api/auth/callback")({
   server: {

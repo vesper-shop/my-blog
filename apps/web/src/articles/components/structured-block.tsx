@@ -1,21 +1,21 @@
-import type { StructuredBlockProps } from "@my-knowledge/ui/structured-block.types";
+import type { StructuredBlockProps } from "@my-blog/ui/structured-block.types";
 import { ClientOnly } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { lazy, Suspense, type ReactNode } from "react";
 
 const MermaidBlock = lazy(
   createClientOnlyFn(() =>
-    import("@my-knowledge/ui/mermaid-block").then((module) => ({ default: module.MermaidBlock })),
+    import("@my-blog/ui/mermaid-block").then((module) => ({ default: module.MermaidBlock })),
   ),
 );
 const VegaBlock = lazy(
   createClientOnlyFn(() =>
-    import("@my-knowledge/ui/vega-block").then((module) => ({ default: module.VegaBlock })),
+    import("@my-blog/ui/vega-block").then((module) => ({ default: module.VegaBlock })),
   ),
 );
 const CanvasBlock = lazy(
   createClientOnlyFn(() =>
-    import("@my-knowledge/ui/canvas-block").then((module) => ({ default: module.CanvasBlock })),
+    import("@my-blog/ui/canvas-block").then((module) => ({ default: module.CanvasBlock })),
   ),
 );
 

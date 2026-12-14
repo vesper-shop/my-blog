@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { env } from "cloudflare:workers";
 
-import { authorize } from "@/auth/vesper";
+import { authorize } from "@/auth/account";
 
 export const Route = createFileRoute("/api/auth/sign-in")({
   server: {

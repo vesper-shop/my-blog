@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import type { ArticleHeading } from "@my-knowledge/content";
+import type { ArticleHeading } from "@my-blog/content";
 
 import { subscribeToScroll } from "@/shell/scroll";
 

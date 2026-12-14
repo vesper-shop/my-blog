@@ -6,7 +6,7 @@ import { Fragment } from "react";
 import { jsx, jsxs } from "react/jsx-runtime";
 import remarkRehype from "remark-rehype";
 import rehypeReact from "rehype-react";
-import { createEmojiCatalog, markdownParser, imageEmojis } from "@my-knowledge/content";
+import { createEmojiCatalog, markdownParser, imageEmojis } from "@my-blog/content";
 import { markdownEmoji } from "../src/markdown-emoji";
 
 const pack = {

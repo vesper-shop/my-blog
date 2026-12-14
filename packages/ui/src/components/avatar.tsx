@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Avatar as AvatarPrimitive } from "@base-ui/react/avatar";
 
-import { cn } from "@my-knowledge/ui/lib/cn";
+import { cn } from "@my-blog/ui/lib/cn";
 
 function Avatar({
   className,

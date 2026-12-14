@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { ArrowUp } from "@my-knowledge/ui/icons";
+import { ArrowUp } from "@my-blog/ui/icons";
 
 import { subscribeToScroll } from "@/shell/scroll";
 

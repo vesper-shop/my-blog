@@ -8,9 +8,9 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@my-knowledge/ui/components/alert-dialog";
-import { Button } from "@my-knowledge/ui/components/button";
-import { Trash2 } from "@my-knowledge/ui/icons";
+} from "@my-blog/ui/components/alert-dialog";
+import { Button } from "@my-blog/ui/components/button";
+import { Trash2 } from "@my-blog/ui/icons";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 

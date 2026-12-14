@@ -423,7 +423,7 @@ const initialized = await legacyResult(
     {
       protocolVersion: "2025-11-25",
       capabilities: {},
-      clientInfo: { name: "my-knowledge-contract", version: "1.0.0" },
+      clientInfo: { name: "my-blog-contract", version: "1.0.0" },
     },
     11,
   ),

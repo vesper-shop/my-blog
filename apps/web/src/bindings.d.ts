@@ -8,7 +8,7 @@ declare global {
     KNOWLEDGE_BUCKET: R2Bucket;
     KNOWLEDGE_CACHE: KVNamespace;
     SITE_URL: string;
-    VESPER_TOKEN: string;
+    OWNER_ID: string;
   }
 
   namespace Cloudflare {

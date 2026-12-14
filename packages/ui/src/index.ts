@@ -1,4 +1,4 @@
-export type { Article, ArticleSummary, ArticleText, Visibility } from "@my-knowledge/content";
+export type { Article, ArticleSummary, ArticleText, Visibility } from "@my-blog/content";
 export { Markdown } from "./markdown";
 export { renderMarkdownEmbed } from "./markdown-embeds";
 export type { ArticleCard, CardData, ResolvedEmbed, TelegramText } from "./markdown-embeds";

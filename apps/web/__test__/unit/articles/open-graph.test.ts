@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vite-plus/test";
-import type { ArticleSummary } from "@my-knowledge/content";
+import type { ArticleSummary } from "@my-blog/content";
 import { renderOpenGraphImage } from "@/routes/articles/$id_/opengraph-image";
 
 const reads = vi.hoisted(() => ({

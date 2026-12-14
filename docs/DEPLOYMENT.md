@@ -1,8 +1,8 @@
 # Deployment
 
-apps/web/void.config.ts owns Worker bindings, assets and domains; apps/web/env.ts declares secrets. Void generates the Cloudflare config, which stays out of Git. Local secrets live in apps/web/.env, the only local env file Void accepts; production secrets are set with `pnpm --filter @my-knowledge/web exec void secret put <NAME>`. On a new machine run `void connect --platform cloudflare` once.
+apps/web/void.config.ts owns Worker bindings, assets and domains; Void generates the Cloudflare config, which stays out of Git. Local secrets live in apps/web/.env, the only local env file Void accepts; production secrets are set with `pnpm --filter @my-blog/web exec void secret put <NAME>`. On a new machine run `void connect --platform cloudflare` once.
 
-SITE_URL defines the canonical origin. The owner signs in with Vesper at /api/auth/sign-in; the site registers itself as a Vesper OAuth client on first use and keeps the client in KV.
+SITE_URL defines the canonical origin. The owner signs in with my-auth at /api/auth/sign-in. The client is the `blog` row in my-auth's `oauthClient` table (public PKCE, skipConsent, redirect `https://blog.kawa.ee/api/auth/callback`); OWNER_ID in void.config.ts is the owner's my-auth user id. The site has no secrets.
 
 pnpm dev runs Vite with the Worker, Durable Objects and remote storage in workerd. pnpm preview serves the production build. `KNOWLEDGE_TEST=1` switches the config to an isolated test Worker with local storage persisted in apps/web/.void/test-state; browser tests build and preview with it and seed fixtures through the preview server's local explorer API. pnpm deploy runs `void deploy --platform cloudflare`.
 

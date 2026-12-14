@@ -4,7 +4,7 @@ import type {
   ParsedArticleDocument,
   TranslationLocale,
   Visibility,
-} from "@my-knowledge/content";
+} from "@my-blog/content";
 
 import { deleteArticleCache } from "./cache";
 import { readArticleRow } from "./document";

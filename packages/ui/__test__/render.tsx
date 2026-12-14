@@ -1,4 +1,4 @@
-import type { MarkdownEmbed } from "@my-knowledge/content";
+import type { MarkdownEmbed } from "@my-blog/content";
 import type { ComponentProps } from "react";
 
 import { Markdown } from "../src/markdown";

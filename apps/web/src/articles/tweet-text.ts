@@ -34,7 +34,7 @@ export async function completeTweetText(tweet: Tweet): Promise<Tweet> {
   try {
     const response = await fetch(`https://api.fxtwitter.com/status/${tweet.id_str}`, {
       signal: AbortSignal.timeout(6000),
-      headers: { Accept: "application/json", "User-Agent": "my-knowledge" },
+      headers: { Accept: "application/json", "User-Agent": "my-blog" },
     });
     if (!response.ok) return tweet;
     parsed = statusSchema.safeParse(await response.json());

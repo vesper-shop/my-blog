@@ -1,4 +1,4 @@
-import { parseArticleDocuments } from "@my-knowledge/content";
+import { parseArticleDocuments } from "@my-blog/content";
 import { env } from "cloudflare:workers";
 import { beforeEach, expect, it, vi } from "vite-plus/test";
 import { deleteArticle, updateArticle } from "@/articles/persistence/write";

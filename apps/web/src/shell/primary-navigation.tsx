@@ -1,4 +1,4 @@
-import { Search, Library } from "@my-knowledge/ui/icons";
+import { Search, Library } from "@my-blog/ui/icons";
 import { IntentLink as Link } from "./intent-link";
 import { useLocation } from "@tanstack/react-router";
 

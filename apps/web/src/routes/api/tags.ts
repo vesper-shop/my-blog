@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { env } from "cloudflare:workers";
-import { tagSchema } from "@my-knowledge/content";
+import { tagSchema } from "@my-blog/content";
 import { z } from "zod";
 
 import { listOwnerTags } from "@/articles/service";

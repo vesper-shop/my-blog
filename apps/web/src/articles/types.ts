@@ -1,4 +1,4 @@
-import type { Article, ArticleSummary, TranslationLocale, Visibility } from "@my-knowledge/content";
+import type { Article, ArticleSummary, TranslationLocale, Visibility } from "@my-blog/content";
 
 import type { InterfaceMessages } from "@/i18n/registry";
 

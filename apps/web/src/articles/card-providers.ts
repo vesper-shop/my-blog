@@ -1,10 +1,10 @@
-import { sha256Hex } from "@my-knowledge/content";
+import { sha256Hex } from "@my-blog/content";
 import type { ElementContent } from "hast";
 import { fromHtml } from "hast-util-from-html";
 import { select, selectAll } from "hast-util-select";
 import { toString } from "hast-util-to-string";
 import { z } from "zod";
-import type { CardData, TelegramText } from "@my-knowledge/ui";
+import type { CardData, TelegramText } from "@my-blog/ui";
 
 const repository = z.object({
   description: z.string().nullable(),

@@ -1,4 +1,4 @@
-import { MAX_TAGS, tagSchema } from "@my-knowledge/content";
+import { MAX_TAGS, tagSchema } from "@my-blog/content";
 import { z } from "zod";
 
 import { searchArticles } from "@/articles";

@@ -4,9 +4,9 @@ import {
   readArticleDocument,
   resolveLocale,
   type ArticleSummary,
-} from "@my-knowledge/content";
-import { Markdown } from "@my-knowledge/ui";
-import { compileMarkdown } from "@my-knowledge/ui/markdown-compiler";
+} from "@my-blog/content";
+import { Markdown } from "@my-blog/ui";
+import { compileMarkdown } from "@my-blog/ui/markdown-compiler";
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { env } from "cloudflare:workers";

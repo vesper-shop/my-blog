@@ -23,7 +23,7 @@ import {
 
 function serverFor(env: CloudflareEnv) {
   const server = new McpServer(
-    { name: "my-knowledge", version: "0.1.0" },
+    { name: "my-blog", version: "0.1.0" },
     { jsonSchemaValidator: new CfWorkerJsonSchemaValidator() },
   );
 

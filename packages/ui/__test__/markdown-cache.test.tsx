@@ -62,8 +62,7 @@ it("does not retain failed or oversized compilations", async () => {
 });
 
 it("re-evaluates authorized cards on a warm compiled body without leaking an earlier owner result", async () => {
-  const markdown =
-    "## Authorized\n\n```embed:article\nhttps://knowledge.kawa.ee/articles/private\n```";
+  const markdown = "## Authorized\n\n```embed:article\nhttps://blog.kawa.ee/articles/private\n```";
   const render = async (title: string | null) => {
     const element = await renderMarkdown({
       labels,
@@ -97,7 +96,7 @@ it("reuses a serialized KV artifact after memory expiry and keeps dynamic cards 
   const highlight = vi.spyOn(await markdownHighlighter, "codeToHast");
   const clock = vi.spyOn(Date, "now").mockReturnValue(2_000_000);
   const markdown =
-    "## Persistent\n\nMath $x^2$.\n\n```ts\nconst persistent = true;\n```\n\n```embed:article\nhttps://knowledge.kawa.ee/articles/private\n```\n\n```embed:architecture\nflowchart LR\nA --> B\n```";
+    "## Persistent\n\nMath $x^2$.\n\n```ts\nconst persistent = true;\n```\n\n```embed:article\nhttps://blog.kawa.ee/articles/private\n```\n\n```embed:architecture\nflowchart LR\nA --> B\n```";
   const render = async (title: string | null) => {
     const element = await renderMarkdown({
       labels,

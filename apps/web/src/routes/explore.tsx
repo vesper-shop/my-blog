@@ -1,4 +1,4 @@
-import { ArrowRight } from "@my-knowledge/ui/icons";
+import { ArrowRight } from "@my-blog/ui/icons";
 import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { env } from "cloudflare:workers";

@@ -1,5 +1,5 @@
 import { expect, it } from "vite-plus/test";
-import { parseMarkdownEmbed } from "@my-knowledge/content";
+import { parseMarkdownEmbed } from "@my-blog/content";
 import { layoutArchitecture } from "../src/architecture";
 
 function layout(source: string, compact = false) {

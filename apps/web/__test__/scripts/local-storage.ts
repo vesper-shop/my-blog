@@ -1,6 +1,6 @@
 const explorer = "http://127.0.0.1:8787/cdn-cgi/local/explorer/api";
 const namespace = "00000000000000000000000000000001";
-const bucket = "my-knowledge-test";
+const bucket = "my-blog-test";
 
 async function send(path: string, init: RequestInit) {
   const response = await fetch(`${explorer}${path}`, init);

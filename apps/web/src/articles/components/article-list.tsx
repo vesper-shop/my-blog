@@ -1,4 +1,4 @@
-import { resolveLocale, type ArticleSummary } from "@my-knowledge/content";
+import { resolveLocale, type ArticleSummary } from "@my-blog/content";
 import { IntentLink } from "@/shell/intent-link";
 
 type ArticleListProps = {

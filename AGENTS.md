@@ -63,9 +63,9 @@ regressed.
 
 - This is one personal application, not a distributed platform.
 - R2 owns Markdown and the article index (`knowledge/index.json`); KV holds sessions and derived caches.
-- Every submitted article starts public. Visibility changes require the shared API credential or the
-  allowed-email browser session.
-- The web has Home (article chronology), Explore (keyword search), and Article only. Removed Articles and Graph routes return not found. The allowed-email owner may create, edit,
+- Every submitted article starts public. Visibility changes require a my-auth token or browser session
+  belonging to the owner (`OWNER_ID`).
+- The web has Home (article chronology), Explore (keyword search), and Article only. Removed Articles and Graph routes return not found. The owner may create, edit,
   publish, withdraw, and delete Articles from those existing surfaces; there is no owner dashboard.
 - Article metadata, social images, robots, and sitemap use anonymous authorization and never expose
   private titles, tags, timestamps, or bodies.

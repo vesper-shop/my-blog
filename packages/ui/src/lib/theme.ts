@@ -1,6 +1,6 @@
 export type Theme = "light" | "dark";
 
-export const themeStorageKey = "my-knowledge:theme";
+export const themeStorageKey = "my-blog:theme";
 
 export function applyTheme(theme: Theme) {
   const root = document.documentElement;

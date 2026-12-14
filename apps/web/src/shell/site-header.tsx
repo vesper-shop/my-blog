@@ -1,5 +1,5 @@
-import { Button } from "@my-knowledge/ui/components/button";
-import { ChevronLeft } from "@my-knowledge/ui/icons";
+import { Button } from "@my-blog/ui/components/button";
+import { ChevronLeft } from "@my-blog/ui/icons";
 import { useLocation, useRouterState } from "@tanstack/react-router";
 import { useId, useRef, useState, type ReactNode } from "react";
 

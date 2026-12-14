@@ -1,5 +1,5 @@
-import { buttonVariants } from "@my-knowledge/ui/components/button";
-import { ArrowLeft } from "@my-knowledge/ui/icons";
+import { buttonVariants } from "@my-blog/ui/components/button";
+import { ArrowLeft } from "@my-blog/ui/icons";
 import { Link } from "@tanstack/react-router";
 
 import { useInterfaceI18n } from "@/i18n/client";

@@ -1,6 +1,6 @@
 import type { ElementContent, Root } from "hast";
 import type { Plugin } from "unified";
-import { createSlug } from "@my-knowledge/content";
+import { createSlug } from "@my-blog/content";
 import { SKIP, visit } from "unist-util-visit";
 
 const pattern = /\[\[([^\]|\n]+)(?:\|([^\]\n]+))?\]\]/gu;

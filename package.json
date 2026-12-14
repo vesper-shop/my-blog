@@ -1,21 +1,21 @@
 {
-  "name": "my-knowledge",
+  "name": "my-blog",
   "version": "0.0.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "pnpm --filter @my-knowledge/web dev",
-    "build": "pnpm --filter @my-knowledge/web build",
-    "preview": "pnpm --filter @my-knowledge/web preview",
-    "deploy": "pnpm --filter @my-knowledge/web deploy",
+    "dev": "pnpm --filter @my-blog/web dev",
+    "build": "pnpm --filter @my-blog/web build",
+    "preview": "pnpm --filter @my-blog/web preview",
+    "deploy": "pnpm --filter @my-blog/web deploy",
     "format": "vp fmt",
     "lint": "vp lint",
     "test": "vp test",
     "coverage": "vp test --run --coverage",
-    "test:mcp": "pnpm --filter @my-knowledge/web test:mcp",
-    "test:e2e": "pnpm --filter @my-knowledge/web build:test && playwright test",
-    "test:performance": "pnpm --filter @my-knowledge/web build:test && playwright test --config performance.config.ts",
-    "check": "pnpm --filter @my-knowledge/web types && vp check"
+    "test:mcp": "pnpm --filter @my-blog/web test:mcp",
+    "test:e2e": "pnpm --filter @my-blog/web build:test && playwright test",
+    "test:performance": "pnpm --filter @my-blog/web build:test && playwright test --config performance.config.ts",
+    "check": "pnpm --filter @my-blog/web types && vp check"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

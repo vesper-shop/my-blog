@@ -4,13 +4,13 @@ import { getArticleRow } from "./persistence/document";
 import { siteOrigin } from "@/shell/site";
 import { fetchTweet, TwitterApiError, type Tweet } from "react-tweet/api";
 import { z } from "zod";
-import type { MarkdownEmbed } from "@my-knowledge/content";
+import type { MarkdownEmbed } from "@my-blog/content";
 import {
   renderMarkdownEmbed,
   type ArticleCard,
   type CardData,
   type ResolvedEmbed,
-} from "@my-knowledge/ui";
+} from "@my-blog/ui";
 
 import { requestCache } from "../request";
 import { completeTweetText } from "./tweet-text";
@@ -36,7 +36,7 @@ const readCard = requestCache(async (kind: CardProviderKind, id: string): Promis
       redirect: "manual",
       headers: {
         Accept: provider.accept,
-        "User-Agent": "my-knowledge",
+        "User-Agent": "my-blog",
       },
     } satisfies RequestInit;
     if (provider.redirects && !publicLink(address))
@@ -105,7 +105,7 @@ const readTweet = requestCache(async (id: string): Promise<Tweet | undefined> =>
   try {
     ({ data } = await fetchTweet(id, {
       signal: AbortSignal.timeout(6000),
-      headers: { Accept: "application/json", "User-Agent": "my-knowledge" },
+      headers: { Accept: "application/json", "User-Agent": "my-blog" },
     }));
   } catch (error) {
     if (
