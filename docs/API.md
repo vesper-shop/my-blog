@@ -1,6 +1,6 @@
 # REST API
 
-Articles: `/api/articles` and `/api/articles/{uuid}`; tags: `/api/tags`. Use `Authorization: Bearer <access token>` issued by my-auth (auth.yiming1234.cn) to the owner (its userinfo `sub` must equal `OWNER_ID`) or the owner browser session. Invalid Bearer never falls back; unauthorized requests return `401` with WWW-Authenticate.
+Articles: `/api/articles` and `/api/articles/{uuid}`; tags: `/api/tags`. Use `Authorization: Bearer <access token>`: a JWT that my-auth (auth.yiming1234.cn) issued for the resource `https://blog.kawa.ee`, verified locally against its JWKS (issuer, `aud`, signature) with `sub` equal to `OWNER_ID`, or the owner browser session. Clients such as MCP hosts register themselves at my-auth and find it through `/.well-known/oauth-protected-resource`. Invalid Bearer never falls back; unauthorized requests return `401` with WWW-Authenticate.
 
 | Method          | Contract                                                                  |
 | --------------- | ------------------------------------------------------------------------- |

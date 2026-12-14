@@ -1,4 +1,7 @@
+import { createRemoteJWKSet, jwtVerify } from "jose";
 import { z } from "zod";
+
+import { siteOrigin } from "@/shell/site";
 
 const ACCOUNT_ORIGIN = "https://auth.yiming1234.cn";
 const CLIENT_ID = "blog";
@@ -96,13 +99,11 @@ export const isSession = async (
 export const endSession = (cache: KVNamespace, session: string) =>
   cache.delete(`session:${session}`);
 
-export async function isOwner(env: CloudflareEnv, token: string) {
-  const cache = env.KNOWLEDGE_CACHE;
-  const key = `bearer:${base64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)))}`;
-  const cached = await cache.get(key);
-  if (cached !== null) return cached === "owner";
-  const me = await user(token);
-  const owner = me !== null && me.sub === env.OWNER_ID;
-  await cache.put(key, owner ? "owner" : "other", { expirationTtl: 300 });
-  return owner;
+const keys = createRemoteJWKSet(new URL(`${ISSUER}/jwks`));
+
+export async function isOwner(ownerId: string, token: string) {
+  const verified = await jwtVerify(token, keys, { issuer: ISSUER, audience: siteOrigin }).catch(
+    () => null,
+  );
+  return verified !== null && verified.payload.sub === ownerId;
 }

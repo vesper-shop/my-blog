@@ -4,6 +4,8 @@ apps/web/void.config.ts owns Worker bindings, assets and domains; Void generates
 
 SITE_URL defines the canonical origin. The owner signs in with my-auth at /api/auth/sign-in. The client is the `blog` row in my-auth's `oauthClient` table (public PKCE, skipConsent, redirect `https://blog.kawa.ee/api/auth/callback`); OWNER_ID in void.config.ts is the owner's my-auth user id. The site has no secrets.
 
+Old hostnames knowledge.kawa.ee and knowledge.you-find.me are zone Single Redirect rules (301, path and query kept) to blog.kawa.ee, not Worker domains, so shared links keep resolving while the canonical origin and Open Graph URLs stay on SITE_URL. Workers Builds is connected to the `my-blog` Worker.
+
 pnpm dev runs Vite with the Worker, Durable Objects and remote storage in workerd. pnpm preview serves the production build. `KNOWLEDGE_TEST=1` switches the config to an isolated test Worker with local storage persisted in apps/web/.void/test-state; browser tests build and preview with it and seed fixtures through the preview server's local explorer API. pnpm deploy runs `void deploy --platform cloudflare`.
 
 Monitoring redacts query strings.
