@@ -1,6 +1,6 @@
 # Frontend design
 
-Pages share a 650px column with 72px top spacing and a skip link. Home shows the avatar, yearly article lists, dates and visibility pills. The avatar supplies icons; the footer links socials, RSS and source.
+Pages share a 650px column with 72px top spacing and a skip link. Home shows the avatar, yearly article lists, dates and visibility pills. The avatar supplies icons; the footer links socials, the feed in the current language and source.
 
 Reading/editing hides language and account controls. The owner expander reveals navigation, creation and account controls; Return sits above the title on phones; previous/next links end articles. From 68rem, fixed rails sit centred in each gutter: the left rail holds Return at title height and a mid-height outline of dense h2/h3 title-length bars that expand into 24px labels on hover or focus, marking the current section; the right rail stacks share, edit, theme and back-to-top. Narrower screens keep those actions beside the title, hide the outline, and float back-to-top bottom-right; back-to-top appears after one viewport of scrolling. Reading pages float a bottom-right music pill (back-to-top stacks above it on narrow screens); its first press plays a random calm Minecraft overworld track from `img.yiming1234.cn/minecraft/music/game/`, then shows the title, pause and next, and continues with another random track when one ends. Icons have labels; clipboard results use toasts.
 

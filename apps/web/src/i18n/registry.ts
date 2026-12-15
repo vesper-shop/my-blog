@@ -1,3 +1,5 @@
+import type { ArticleLocale } from "@my-blog/content";
+
 import { en } from "./messages/en";
 import { ja } from "./messages/ja";
 import { zh } from "./messages/zh";
@@ -105,6 +107,7 @@ export type InterfaceMessages = {
 
 type InterfaceLocale = {
   code: string;
+  language: ArticleLocale;
   label: string;
   messages: InterfaceMessages;
 };
@@ -112,10 +115,26 @@ type InterfaceLocale = {
 export const defaultInterfaceLocale = "zh-CN";
 
 export const interfaceLocales: readonly InterfaceLocale[] = [
-  { code: "zh-CN", label: "简体中文", messages: zh },
-  { code: "en", label: "English", messages: en },
-  { code: "ja", label: "日本語", messages: ja },
+  { code: "zh-CN", language: "zh", label: "简体中文", messages: zh },
+  { code: "en", language: "en", label: "English", messages: en },
+  { code: "ja", language: "ja", label: "日本語", messages: ja },
 ];
+
+export function localizedPath(path: string, language: ArticleLocale) {
+  return language === "zh" ? path : `${path}?lang=${language}`;
+}
+
+export function localizedAlternates(path: string, languages: readonly string[], origin: string) {
+  const available = interfaceLocales.filter((locale) => languages.includes(locale.language));
+  if (available.length < 2) return [];
+  return [
+    ...available.map((locale) => ({
+      hrefLang: locale.code,
+      href: new URL(localizedPath(path, locale.language), origin).href,
+    })),
+    { hrefLang: "x-default", href: new URL(path, origin).href },
+  ];
+}
 
 export function resolveInterfaceI18n(stored: string | undefined, acceptLanguage: string | null) {
   const locale = interfaceLocales.find(({ code }) => code === stored);

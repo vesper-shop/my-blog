@@ -1,9 +1,10 @@
-import type {
-  ArticleDocumentSet,
-  ArticleSummary,
-  ParsedArticleDocument,
-  TranslationLocale,
-  Visibility,
+import {
+  articleLocaleSchema,
+  type ArticleDocumentSet,
+  type ArticleSummary,
+  type ParsedArticleDocument,
+  type TranslationLocale,
+  type Visibility,
 } from "@my-blog/content";
 
 import { deleteArticleCache } from "./cache";
@@ -22,8 +23,6 @@ import type { StoredArticleDocument, WrittenArticleDocument } from "./types";
 function nextUpdatedAt(previous: string): string {
   return new Date(Math.max(Date.now(), Date.parse(previous) + 1)).toISOString();
 }
-
-const articleLocales: readonly string[] = ["zh", "en", "ja"];
 
 async function readStoredDocument(
   bucket: R2Bucket,
@@ -133,7 +132,12 @@ export async function createArticle(
     cleanupNewVersion: async () => {
       if (!written || (await readArticleRow(env, "owner", id))) return;
       await rollbackDocument(env.KNOWLEDGE_BUCKET, null, written);
-      await deleteArticleCache(env.KNOWLEDGE_CACHE, id, document.contentHash, articleLocales);
+      await deleteArticleCache(
+        env.KNOWLEDGE_CACHE,
+        id,
+        document.contentHash,
+        articleLocaleSchema.options,
+      );
     },
   });
   const stored = await readArticleRow(env, "owner", id);
@@ -187,10 +191,15 @@ export async function updateArticle(
     cleanupNewVersion: async () => {
       if (!written) return;
       await rollbackDocument(env.KNOWLEDGE_BUCKET, previousDocument, written);
-      await deleteArticleCache(env.KNOWLEDGE_CACHE, id, document.contentHash, articleLocales);
+      await deleteArticleCache(
+        env.KNOWLEDGE_CACHE,
+        id,
+        document.contentHash,
+        articleLocaleSchema.options,
+      );
     },
     cleanupPreviousVersion: () =>
-      deleteArticleCache(env.KNOWLEDGE_CACHE, id, expectedHash, articleLocales),
+      deleteArticleCache(env.KNOWLEDGE_CACHE, id, expectedHash, articleLocaleSchema.options),
   });
   if (!updated) return undefined;
   return updated;
@@ -259,7 +268,7 @@ export async function saveArticleTranslation(
         env.KNOWLEDGE_CACHE,
         id,
         hash,
-        edit?.visibility === "private" ? articleLocales : [locale],
+        edit?.visibility === "private" ? articleLocaleSchema.options : [locale],
       ),
     ),
   );
@@ -280,7 +289,7 @@ export async function setArticleVisibility(
   });
   if (!updated) return undefined;
   if (visibility === "private") {
-    await deleteArticleCache(env.KNOWLEDGE_CACHE, id, expectedHash, articleLocales);
+    await deleteArticleCache(env.KNOWLEDGE_CACHE, id, expectedHash, articleLocaleSchema.options);
   }
   return articleSummary(updated);
 }
@@ -313,7 +322,7 @@ export async function deleteArticle(
       const documents = [chinese, ...translatedDocuments].filter((document) => document !== null);
       await Promise.all([
         deleteStoredDocuments(env.KNOWLEDGE_BUCKET, documents),
-        deleteArticleCache(env.KNOWLEDGE_CACHE, id, expectedHash, articleLocales),
+        deleteArticleCache(env.KNOWLEDGE_CACHE, id, expectedHash, articleLocaleSchema.options),
       ]);
     },
     deleteRow: async () => {

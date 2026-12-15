@@ -76,10 +76,16 @@ export async function adjacentArticles(env: CloudflareEnv, principal: Principal,
 }
 
 export async function listPublicArticleSummaries(env: CloudflareEnv): Promise<ArticleSummary[]> {
-  return (await readIndex(env)).articles
+  const { articles, translations } = await readIndex(env);
+  return articles
     .filter((row) => row.visibility === "public" && discoverable(row))
     .sort(newestFirst)
-    .map((row) => articleSummary(row));
+    .map((row) =>
+      articleSummary(
+        row,
+        translations.filter(({ articleId }) => articleId === row.id),
+      ),
+    );
 }
 
 export async function searchArticles(

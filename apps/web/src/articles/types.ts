@@ -1,4 +1,10 @@
-import type { Article, ArticleSummary, TranslationLocale, Visibility } from "@my-blog/content";
+import type {
+  Article,
+  ArticleLocale,
+  ArticleSummary,
+  TranslationLocale,
+  Visibility,
+} from "@my-blog/content";
 
 import type { InterfaceMessages } from "@/i18n/registry";
 
@@ -43,7 +49,7 @@ export type ArticleUpdateResult =
   | { status: "stale" };
 
 export type ExistingArticleEditor = {
-  locale: "zh" | TranslationLocale;
+  locale: ArticleLocale;
   body: string;
   contentHash: string;
   updatedAt: string;

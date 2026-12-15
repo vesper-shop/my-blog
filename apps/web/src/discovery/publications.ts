@@ -1,5 +1,6 @@
-import type { ArticleSummary } from "@my-blog/content";
+import type { ArticleLocale, ArticleSummary } from "@my-blog/content";
 
+import { localizedPath } from "@/i18n/registry";
 import { siteDescription, siteName } from "@/shell/site";
 
 function escapeXml(value: string): string {
@@ -11,20 +12,27 @@ function escapeXml(value: string): string {
     .replaceAll("'", "&apos;");
 }
 
-export function createRssFeed(articles: readonly ArticleSummary[], origin: URL): string {
-  const feedUrl = new URL("/rss.xml", origin).href;
+export function createRssFeed(
+  articles: readonly ArticleSummary[],
+  origin: URL,
+  locale: { code: string; language: ArticleLocale },
+): string {
+  const feedUrl = new URL(localizedPath("/rss.xml", locale.language), origin).href;
   const homeUrl = new URL("/", origin).href;
   const visibleArticles = articles.filter((article) => article.visibility === "public");
   const lastBuildDate = visibleArticles.at(0)?.updatedAt;
   const items = visibleArticles
     .map((article) => {
-      const articleUrl = new URL(`/articles/${article.id}`, origin).href;
-      const edition = article.editions.zh;
+      const articlePath = `/articles/${article.id}`;
+      const articleUrl = new URL(articlePath, origin).href;
+      const readUrl = new URL(localizedPath(articlePath, locale.language), origin).href;
+      const translation = article.editions[locale.language];
+      const edition = translation === undefined ? article.editions.zh : translation;
       return [
         "    <item>",
         `      <title>${escapeXml(edition.title)}</title>`,
         `      <description>${escapeXml(edition.summary)}</description>`,
-        `      <link>${escapeXml(articleUrl)}</link>`,
+        `      <link>${escapeXml(readUrl)}</link>`,
         `      <guid isPermaLink="true">${escapeXml(articleUrl)}</guid>`,
         `      <pubDate>${new Date(article.createdAt).toUTCString()}</pubDate>`,
         "    </item>",
@@ -40,7 +48,7 @@ export function createRssFeed(articles: readonly ArticleSummary[], origin: URL):
     `    <description>${escapeXml(siteDescription)}</description>`,
     `    <link>${escapeXml(homeUrl)}</link>`,
     `    <atom:link href="${escapeXml(feedUrl)}" rel="self" type="application/rss+xml"/>`,
-    "    <language>zh-CN</language>",
+    `    <language>${escapeXml(locale.code)}</language>`,
     ...(lastBuildDate
       ? [`    <lastBuildDate>${new Date(lastBuildDate).toUTCString()}</lastBuildDate>`]
       : []),

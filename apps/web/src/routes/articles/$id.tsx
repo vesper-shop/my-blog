@@ -38,7 +38,7 @@ import { ArticleEditorShell } from "@/articles/components/editor-shell";
 import { ReferencePosition } from "@/articles/components/reference-position";
 import { StructuredBlock } from "@/articles/components/structured-block";
 import { getPrincipal } from "@/auth/owner";
-import { interfaceLocales } from "@/i18n/registry";
+import { interfaceLocales, localizedAlternates, localizedPath } from "@/i18n/registry";
 import { getInterfaceI18n } from "@/i18n/server";
 import { useInterfaceI18n } from "@/i18n/client";
 import { siteAuthor, siteName } from "@/shell/site";
@@ -55,11 +55,16 @@ const getArticleMetadataTags = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     const article = await getArticleMetadata(env, data.id);
     if (!article) return null;
-    const edition = article.editions.zh;
-    const canonical = new URL(`/articles/${article.id}`, env.SITE_URL);
+    const { language: requestedLanguage } = getInterfaceI18n();
+    const translation = article.editions[requestedLanguage];
+    const language = translation === undefined ? "zh" : requestedLanguage;
+    const edition = translation === undefined ? article.editions.zh : translation;
+    const path = `/articles/${article.id}`;
+    const canonical = new URL(localizedPath(path, language), env.SITE_URL);
     const socialImage = new URL(`/articles/${article.id}/opengraph-image`, env.SITE_URL);
     socialImage.searchParams.set("v", `${article.contentHash}-${articleOpenGraphVersion}`);
     return {
+      alternates: localizedAlternates(path, Object.keys(article.editions), env.SITE_URL),
       canonical: canonical.href,
       createdAt: article.createdAt,
       socialImage: socialImage.href,
@@ -80,6 +85,7 @@ const getArticlePage = createServerFn({ method: "GET" })
     const edition = await getArticleEdition(env, principal, data.id, requestedLocale);
     if (!edition) throw notFound();
     const { article, locale, text } = edition;
+    const language = locale === "en" || locale === "ja" ? locale : "zh";
     const document = readArticleDocument(text.markdown);
     const returnHref = articleReturnHref(data.from);
     const context = returnHref === "/" ? "" : `&${new URLSearchParams({ from: returnHref })}`;
@@ -87,7 +93,7 @@ const getArticlePage = createServerFn({ method: "GET" })
       if (locale === "zh" && requestedLocale !== "zh-CN")
         throw redirect({ href: `/articles/${article.id}?edit=1&locale=zh${context}` });
       const editor: ExistingArticleEditor = {
-        locale: locale === "en" || locale === "ja" ? locale : "zh",
+        locale: language,
         body: document.body,
         contentHash: article.contentHash,
         updatedAt: article.updatedAt,
@@ -143,10 +149,10 @@ const getArticlePage = createServerFn({ method: "GET" })
           ? JSON.stringify({
               "@context": "https://schema.org",
               "@type": "BlogPosting",
-              headline: article.editions.zh.title,
-              description: article.editions.zh.summary,
-              url: new URL(`/articles/${article.id}`, env.SITE_URL).href,
-              inLanguage: "zh-CN",
+              headline: text.title,
+              description: text.summary,
+              url: new URL(localizedPath(`/articles/${article.id}`, language), env.SITE_URL).href,
+              inLanguage: locale === "zh" ? "zh-CN" : locale,
               datePublished: article.createdAt,
               dateModified: article.updatedAt,
               keywords: article.tags,
@@ -203,7 +209,10 @@ export const Route = createFileRoute("/articles/$id")({
         { name: "twitter:image", content: metadata.socialImage },
         { name: "twitter:image:alt", content: metadata.title },
       ],
-      links: [{ rel: "canonical", href: metadata.canonical }],
+      links: [
+        { rel: "canonical", href: metadata.canonical },
+        ...metadata.alternates.map((alternate) => ({ rel: "alternate", ...alternate })),
+      ],
     };
   },
   component: ArticlePage,

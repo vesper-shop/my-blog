@@ -8,6 +8,7 @@ export const tagSchema = z
 
 export const visibilitySchema = z.enum(["private", "public"]);
 export const translationLocaleSchema = z.enum(["en", "ja"]);
+export const articleLocaleSchema = z.enum(["zh", ...translationLocaleSchema.options]);
 
 export const jsonCanvasSchema = z
   .object({
@@ -80,6 +81,7 @@ export const frontmatterSchema = z
 
 export type Visibility = z.infer<typeof visibilitySchema>;
 export type TranslationLocale = z.infer<typeof translationLocaleSchema>;
+export type ArticleLocale = z.infer<typeof articleLocaleSchema>;
 export type JsonCanvas = z.infer<typeof jsonCanvasSchema>;
 export type ArticleText = z.infer<typeof articleTextSchema>;
 export type Article = z.infer<typeof articleSchema>;

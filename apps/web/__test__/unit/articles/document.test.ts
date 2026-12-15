@@ -68,9 +68,10 @@ beforeEach(() => {
   });
 });
 
-it("reads anonymous metadata without translations, caches or bodies", async () => {
-  expect((await getArticleMetadata(env, row.id))?.editions.zh.title).toBe("中文");
-  expect(reads.translations).not.toHaveBeenCalled();
+it("reads anonymous metadata with current translations, without caches or bodies", async () => {
+  const metadata = await getArticleMetadata(env, row.id);
+  expect(metadata?.editions.zh.title).toBe("中文");
+  expect(metadata?.editions.en?.title).toBe("English");
   expect(reads.cache).not.toHaveBeenCalled();
   expect(reads.object).not.toHaveBeenCalled();
 });

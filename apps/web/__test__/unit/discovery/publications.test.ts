@@ -1,4 +1,4 @@
-import type { ArticleSummary } from "@my-blog/content";
+import type { ArticleLocale, ArticleSummary } from "@my-blog/content";
 import { describe, expect, it } from "vite-plus/test";
 
 import { createLlmsText, createRssFeed } from "@/discovery/publications";
@@ -25,11 +25,14 @@ const privateArticle = {
   visibility: "private",
 } satisfies ArticleSummary;
 
+const chinese: { code: string; language: ArticleLocale } = { code: "zh-CN", language: "zh" };
+const english: { code: string; language: ArticleLocale } = { code: "en", language: "en" };
+
 describe("public discovery serialization", () => {
   const origin = new URL("https://knowledge.example");
 
   it("creates an escaped RSS feed and excludes private input", () => {
-    const rss = createRssFeed([publicArticle, privateArticle], origin);
+    const rss = createRssFeed([publicArticle, privateArticle], origin, chinese);
 
     expect(rss).toContain('<rss version="2.0"');
     expect(rss).toContain("XML &lt;与&gt; [Markdown]");
@@ -40,6 +43,44 @@ describe("public discovery serialization", () => {
     );
     expect(rss).not.toContain("Private title");
     expect(rss).not.toContain(privateArticle.id);
+  });
+
+  it("keeps bare Chinese links in the default feed", () => {
+    const rss = createRssFeed([publicArticle], origin, chinese);
+
+    expect(rss).toContain("<language>zh-CN</language>");
+    expect(rss).toContain('<atom:link href="https://knowledge.example/rss.xml" rel="self"');
+    expect(rss).toContain(
+      "<link>https://knowledge.example/articles/6d4f2e69-80ac-4ba5-94b1-6f83d8d5cf1b</link>",
+    );
+    expect(rss).toContain(
+      '<guid isPermaLink="true">https://knowledge.example/articles/6d4f2e69-80ac-4ba5-94b1-6f83d8d5cf1b</guid>',
+    );
+  });
+
+  it("uses translated editions and keeps Chinese for untranslated articles", () => {
+    const translated: ArticleSummary = {
+      ...publicArticle,
+      editions: {
+        ...publicArticle.editions,
+        en: { title: "English title", summary: "English summary" },
+      },
+    };
+    const untranslated: ArticleSummary = {
+      ...publicArticle,
+      id: "5c3c4f0e-7d0b-4a52-8f43-1a7d1c2c9e10",
+      editions: { zh: { title: "仅中文", summary: "没有译文" } },
+    };
+
+    const rss = createRssFeed([translated, untranslated], origin, english);
+
+    expect(rss).toContain("<language>en</language>");
+    expect(rss).toContain('<atom:link href="https://knowledge.example/rss.xml?lang=en" rel="self"');
+    expect(rss).toContain("<title>English title</title>");
+    expect(rss).toContain("<title>仅中文</title>");
+    expect(rss).toContain(
+      "<link>https://knowledge.example/articles/5c3c4f0e-7d0b-4a52-8f43-1a7d1c2c9e10?lang=en</link>",
+    );
   });
 
   it("creates a concise Markdown index and excludes private input", () => {
@@ -58,7 +99,7 @@ describe("public discovery serialization", () => {
   });
 
   it("emits valid empty representations", () => {
-    expect(createRssFeed([], origin)).not.toContain("<item>");
+    expect(createRssFeed([], origin, chinese)).not.toContain("<item>");
     expect(createLlmsText([], origin)).toContain("No public articles are available.");
   });
 });

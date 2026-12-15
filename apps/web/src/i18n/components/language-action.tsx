@@ -2,10 +2,9 @@ import { Button } from "@my-blog/ui/components/button";
 import { Languages } from "@my-blog/ui/icons";
 import { useRouter } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
-import { setCookie } from "@tanstack/react-start/server";
 
 import { interfaceLocales } from "@/i18n/registry";
-import { getInterfaceI18n, interfaceLocaleCookie } from "@/i18n/server";
+import { getInterfaceI18n, saveInterfaceLocale } from "@/i18n/server";
 import { useInterfaceI18n } from "@/i18n/client";
 
 const cycleLanguage = createServerFn({ method: "POST" }).handler(() => {
@@ -14,12 +13,7 @@ const cycleLanguage = createServerFn({ method: "POST" }).handler(() => {
   if (selectedIndex < 0) throw new Error("Current interface locale is not registered");
   const following = interfaceLocales[(selectedIndex + 1) % interfaceLocales.length];
   if (!following) throw new Error("Next interface locale is not registered");
-  setCookie(interfaceLocaleCookie, following.code, {
-    httpOnly: true,
-    maxAge: 60 * 60 * 24 * 365,
-    sameSite: "lax",
-    secure: import.meta.env.PROD,
-  });
+  saveInterfaceLocale(following.code);
 });
 
 export function LanguageAction() {
@@ -35,6 +29,11 @@ export function LanguageAction() {
       onSubmit={async (event) => {
         event.preventDefault();
         await cycleLanguage();
+        const url = new URL(window.location.href);
+        if (url.searchParams.has("lang")) {
+          url.searchParams.delete("lang");
+          router.history.replace(`${url.pathname}${url.search}${url.hash}`);
+        }
         await router.invalidate();
       }}
     >

@@ -10,7 +10,8 @@ import type { ReactNode } from "react";
 import { ReadingTrail } from "@/articles/components/reading-trail";
 import { AuthAction } from "@/auth/components/auth-action";
 import { LanguageAction } from "@/i18n/components/language-action";
-import { getInterfaceI18n } from "@/i18n/server";
+import { interfaceLocales, localizedPath } from "@/i18n/registry";
+import { getInterfaceI18n, rememberRequestedLanguage } from "@/i18n/server";
 import { useInterfaceI18n } from "@/i18n/client";
 import { ErrorPage } from "@/shell/error";
 import { NotFound } from "@/shell/not-found";
@@ -20,10 +21,10 @@ import { siteAuthor, siteDescription, siteName } from "@/shell/site";
 import { ThemeAction } from "@/theme/components/theme-action";
 import appStyles from "@/styles/globals.css?url";
 
-const getShell = createServerFn({ method: "GET" }).handler(() => ({
-  locale: getInterfaceI18n().code,
-  origin: new URL(env.SITE_URL).origin,
-}));
+const getShell = createServerFn({ method: "GET" }).handler(() => {
+  rememberRequestedLanguage();
+  return { locale: getInterfaceI18n().code, origin: new URL(env.SITE_URL).origin };
+});
 
 export const Route = createRootRoute({
   loader: () => getShell(),
@@ -45,7 +46,13 @@ export const Route = createRootRoute({
         type: "font/woff2",
         crossOrigin: "anonymous",
       },
-      { href: "/rss.xml", rel: "alternate", title: `${siteName} RSS`, type: "application/rss+xml" },
+      ...interfaceLocales.map((locale) => ({
+        href: localizedPath("/rss.xml", locale.language),
+        hrefLang: locale.code,
+        rel: "alternate",
+        title: `${siteName} RSS (${locale.label})`,
+        type: "application/rss+xml",
+      })),
       { href: "/fonts/fonts.css", rel: "stylesheet" },
       { href: appStyles, rel: "stylesheet" },
     ],

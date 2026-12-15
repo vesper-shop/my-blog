@@ -10,6 +10,7 @@ export { hashArticle, parseArticleDocuments, sha256Hex } from "./hash";
 export { createSlug, extractHeadings, type ArticleHeading } from "./links";
 export { normalizeLocale, resolveLocale } from "./locale";
 export {
+  articleLocaleSchema,
   articleSchema,
   articleTextSchema,
   jsonCanvasSchema,
@@ -18,6 +19,7 @@ export {
   translationLocaleSchema,
   visibilitySchema,
   type Article,
+  type ArticleLocale,
   type ArticleDocumentSet,
   type ArticleSummary,
   type ArticleText,

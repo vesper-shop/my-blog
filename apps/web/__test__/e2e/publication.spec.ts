@@ -42,7 +42,7 @@ for (const [browserLocale, language, nextLanguage, button] of [
       await page.goto("/");
       await page.getByRole("button", { name: button }).click();
       await expect(page.locator("html")).toHaveAttribute("lang", nextLanguage);
-      await page.reload();
+      await page.goto("/articles/11111111-1111-4111-8111-111111111111");
       await expect(page.locator("html")).toHaveAttribute("lang", nextLanguage);
     });
   });
@@ -158,6 +158,20 @@ test("signs in through my-auth without a duplicated archive", async ({ page }, t
   await expect.poll(() => signIn && new URL(signIn).searchParams.get("next")).toBe("/explore");
 });
 
+test("opens a ?lang link and switches language away from it", async ({ page }) => {
+  await page.goto("/articles/11111111-1111-4111-8111-111111111111?lang=en");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.locator("article")).toHaveAttribute("lang", "en");
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await page.goto("/?lang=en");
+  await page.getByRole("button", { name: "Change language: 日本語" }).click();
+  await expect(page).toHaveURL(/127\.0\.0\.1:8787\/$/u);
+  await expect(page.locator("html")).toHaveAttribute("lang", "ja");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("lang", "ja");
+});
+
 test("renders the current Japanese translation under a Japanese interface", async ({
   page,
 }, testInfo) => {
@@ -167,13 +181,17 @@ test("renders the current Japanese translation under a Japanese interface", asyn
   await expect(page.locator("html")).toHaveAttribute("lang", "ja");
   await page.goto("/articles/11111111-1111-4111-8111-111111111111");
 
-  await expect(page).toHaveTitle(/可扩展的知识边界/u);
+  await expect(page).toHaveTitle(/拡張可能な知識の境界/u);
   await expect(page.locator('meta[property="og:type"]')).toHaveAttribute("content", "article");
   await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
     "content",
     "summary_large_image",
   );
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    /\/articles\/11111111-1111-4111-8111-111111111111\?lang=ja$/u,
+  );
+  await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute(
     "href",
     /\/articles\/11111111-1111-4111-8111-111111111111$/u,
   );
@@ -310,6 +328,10 @@ test("keeps the two public tabs searchable, localized, and keyboard reachable", 
   expect(sitemap).not.toContain("/graph</loc>");
   expect(sitemap).not.toContain("/articles</loc>");
   expect(sitemap).not.toContain("/articles/33333333-3333-4333-8333-333333333333");
+  expect(sitemap).toContain("/articles/11111111-1111-4111-8111-111111111111?lang=en</loc>");
+  expect(sitemap).toContain(
+    'hreflang="x-default" href="http://127.0.0.1:8787/articles/11111111-1111-4111-8111-111111111111"',
+  );
   expect((await page.request.get("/articles/33333333-3333-4333-8333-333333333333")).status()).toBe(
     404,
   );
@@ -319,6 +341,11 @@ test("keeps the two public tabs searchable, localized, and keyboard reachable", 
   const rss = await rssResponse.text();
   expect(rss).toContain("/articles/11111111-1111-4111-8111-111111111111");
   expect(rss).not.toContain("Private deletion fixture");
+  const englishRss = await (await page.request.get("/rss.xml?lang=en")).text();
+  expect(englishRss).toContain("<language>en</language>");
+  expect(englishRss).toContain("<title>Extensible Knowledge Boundaries</title>");
+  expect(englishRss).toContain("/articles/11111111-1111-4111-8111-111111111111?lang=en</link>");
+  expect((await page.request.get("/rss.xml?lang=fr")).status()).toBe(400);
   const llmsResponse = await page.request.get("/llms.txt");
   expect(llmsResponse.status()).toBe(200);
   expect(llmsResponse.headers()["content-type"]).toContain("text/plain");

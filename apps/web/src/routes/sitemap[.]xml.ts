@@ -2,28 +2,49 @@ import { createFileRoute } from "@tanstack/react-router";
 import { env } from "cloudflare:workers";
 
 import { listPublicArticleSummaries } from "@/articles";
+import { interfaceLocales, localizedAlternates, localizedPath } from "@/i18n/registry";
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
       GET: async () => {
-        const origin = new URL(env.SITE_URL);
         const articles = await listPublicArticleSummaries(env);
-        const entries = [
-          { url: origin.href, lastModified: articles.at(0)?.updatedAt },
+        const pages = [
+          {
+            path: "/",
+            languages: interfaceLocales.map(({ language }) => language),
+            lastModified: articles.at(0)?.updatedAt,
+          },
           ...articles.map((article) => ({
-            url: new URL(`/articles/${article.id}`, origin).href,
+            path: `/articles/${article.id}`,
+            languages: Object.keys(article.editions),
             lastModified: article.updatedAt,
           })),
         ];
+        const entries = pages.flatMap(({ path, languages, lastModified }) => {
+          const alternates = localizedAlternates(path, languages, env.SITE_URL).map(
+            ({ hrefLang, href }) =>
+              `<xhtml:link rel="alternate" hreflang="${hrefLang}" href="${href}"/>`,
+          );
+          return interfaceLocales
+            .filter(({ language }) => languages.includes(language))
+            .map(({ language }) =>
+              [
+                "<url>",
+                `<loc>${new URL(localizedPath(path, language), env.SITE_URL).href}</loc>`,
+                ...(lastModified
+                  ? [`<lastmod>${new Date(lastModified).toISOString()}</lastmod>`]
+                  : []),
+                ...alternates,
+                "</url>",
+              ].join("\n"),
+            );
+        });
         return new Response(
           [
             '<?xml version="1.0" encoding="UTF-8"?>',
-            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-            ...entries.map(
-              ({ url, lastModified }) =>
-                `<url>\n<loc>${url}</loc>${lastModified ? `\n<lastmod>${new Date(lastModified).toISOString()}</lastmod>` : ""}\n</url>`,
-            ),
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+            ...entries,
             "</urlset>",
             "",
           ].join("\n"),

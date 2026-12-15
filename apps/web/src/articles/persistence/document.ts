@@ -1,4 +1,5 @@
 import {
+  articleLocaleSchema,
   type Article,
   type ArticleText,
   type ArticleSummary,
@@ -60,7 +61,7 @@ export async function localizeArticles(
   summaries: ArticleSummary[],
   requestedLocale: string,
 ): Promise<ArticleSummary[]> {
-  const locale = resolveLocale(["zh", "en", "ja"], requestedLocale) ?? "zh";
+  const locale = resolveLocale(articleLocaleSchema.options, requestedLocale);
   if ((locale !== "en" && locale !== "ja") || summaries.length === 0) return summaries;
   const ids = new Set(summaries.map(({ id }) => id));
   const translations = (await listTranslations(env, locale)).filter((translation) =>
@@ -82,7 +83,7 @@ export async function localizeArticles(
 
 export async function getArticleMetadata(env: CloudflareEnv, id: string) {
   const row = await getArticleRow(env, "anonymous", id);
-  return row ? articleSummary(row) : null;
+  return row ? articleSummary(row, await findTranslations(env, row.id)) : null;
 }
 
 export async function getArticleEdition(

@@ -1,3 +1,4 @@
+import { articleLocaleSchema } from "@my-blog/content";
 import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { env } from "cloudflare:workers";
@@ -5,6 +6,7 @@ import { env } from "cloudflare:workers";
 import { listArticles, localizeArticles } from "@/articles";
 import { ArticleList } from "@/articles/components/article-list";
 import { getPrincipal } from "@/auth/owner";
+import { localizedAlternates, localizedPath } from "@/i18n/registry";
 import { getInterfaceI18n } from "@/i18n/server";
 import { useInterfaceI18n } from "@/i18n/client";
 import { PageLayout } from "@/shell/page-layout";
@@ -19,8 +21,9 @@ const getHome = createServerFn({ method: "GET" }).handler(async () => {
     visibility: undefined,
   });
   return {
+    alternates: localizedAlternates("/", articleLocaleSchema.options, env.SITE_URL),
     articles: await localizeArticles(env, page.articles, i18n.code),
-    origin: new URL(env.SITE_URL).origin,
+    canonical: new URL(localizedPath("/", i18n.language), env.SITE_URL).href,
   };
 });
 
@@ -31,14 +34,19 @@ export const Route = createFileRoute("/")({
       { title: siteName },
       { property: "og:title", content: siteName },
       { property: "og:description", content: siteDescription },
-      ...(loaderData ? [{ property: "og:url", content: loaderData.origin }] : []),
+      ...(loaderData ? [{ property: "og:url", content: loaderData.canonical }] : []),
       { property: "og:site_name", content: siteName },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:title", content: siteName },
       { name: "twitter:description", content: siteDescription },
     ],
-    links: loaderData ? [{ rel: "canonical", href: loaderData.origin }] : [],
+    links: loaderData
+      ? [
+          { rel: "canonical", href: loaderData.canonical },
+          ...loaderData.alternates.map((alternate) => ({ rel: "alternate", ...alternate })),
+        ]
+      : [],
   }),
   component: HomePage,
 });
@@ -70,7 +78,7 @@ function HomePage() {
         <a href="https://design.kawa.ee" target="_blank" rel="noopener noreferrer">
           Design
         </a>
-        <a href="/rss.xml">RSS</a>
+        <a href={localizedPath("/rss.xml", i18n.language)}>RSS</a>
         <a href={siteRepository} target="_blank" rel="noopener noreferrer">
           Source code
         </a>
