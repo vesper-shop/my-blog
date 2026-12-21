@@ -47,6 +47,12 @@ async function serve(request: Request, env: CloudflareEnv, ctx: ExecutionContext
     (url.pathname !== "/" && (articleId === null || articleId === "" || articleId.includes("/")))
   )
     return render(request, url);
+  const accept = request.headers.get("accept");
+  if (articleId !== null && accept !== null && accept.includes("text/markdown")) {
+    const markdown = new URL(url);
+    markdown.pathname = `${url.pathname}.md`;
+    return render(new Request(markdown, request), markdown);
+  }
   const { articles } = await readIndex(env);
   if (
     articleId !== null &&

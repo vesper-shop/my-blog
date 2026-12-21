@@ -1,9 +1,11 @@
 # Content workflows
 
-Local tools submit completed semantic Markdown. REST accepts Chinese with optional English/Japanese documents; MCP and browser creation accept Chinese. Validate frontmatter, safety, tags and edition structure before persistence. Draft serialization validates Markdown once. Persistence returns committed metadata; read response bodies once after supplied translations finish. Submissions create identities without hosted generation.
+**Submit.** Local tools send finished semantic Markdown. REST accepts Chinese with optional English and Japanese; MCP and the browser accept Chinese. Frontmatter, safety, tags and edition structure are validated before anything is stored. If a supplied translation fails, the committed Chinese stays; retry against its current version.
 
-Editing uses the entry language. Missing/stale translations redirect to the Chinese editor; existing translations edit independently, with shared tags read-only. Create/edit share metadata and Markdown source with a lazy preview compiled by the article renderer (no embed enrichment); source and preview always show together with proportional scroll, and ⌘/Ctrl+S saves. Unsaved drafts require confirmation before leaving; failed saves retain them. Save stays locked through one document navigation that clears stale client routes. Missing/stale translations display Chinese; supplied translation failure preserves committed Chinese. Retry against its current version.
+**Edit.** The editor opens the entry language, or Chinese when that translation is missing or stale. Translations edit independently with shared tags read-only. Source sits beside a lazy preview from the article renderer, without embed enrichment. Save (⌘/Ctrl+S) commits content and visibility together and stays locked until the page reloads; failed saves and unsaved drafts are kept until the owner confirms leaving.
 
-Mutations run through one per-article writer and require content hash and updatedAt. Visibility is a draft property: Save commits it with content; Cancel discards it. New submissions remain public. Deletion hides the article before external cleanup, preserving privacy and retryability on failure.
+**Write.** One writer per article serializes mutations, each requiring the current content hash and updatedAt. Deletion hides the article before external cleanup, so a failure stays private and retryable. [Database](DATABASE.md) owns ordering; [API](API.md) owns credentials.
 
-Discovery reads authorized metadata. Keyword searches retain shareable URLs. Enrichment never rewrites stored Markdown. Cache failures propagate; canonical content and publication failures never become empty success. [Database](DATABASE.md) owns ordering; [API](API.md) owns credentials.
+**Announce.** After a write, public articles outside `daily` are submitted to IndexNow in the background. A refusal is logged and never fails the write. The key file in `apps/web/public` proves the host and is not a secret.
+
+Enrichment never rewrites stored Markdown. Cache, content and publication failures propagate instead of becoming empty success.

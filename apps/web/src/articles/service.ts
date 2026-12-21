@@ -1,5 +1,7 @@
+import { waitUntil } from "cloudflare:workers";
 import type { Visibility } from "@my-blog/content";
 
+import { announceArticle } from "./index-now";
 import { InvalidArticleInputError } from "./input-error";
 import { getArticleById } from "./persistence/document";
 import { listArticles, listTags } from "./persistence/query";
@@ -30,11 +32,15 @@ export async function listOwnerTags(env: CloudflareEnv, parent: string | undefin
 
 export async function createArticleFromDraft(env: CloudflareEnv, draft: ArticleDraft) {
   const id = crypto.randomUUID();
-  return unwrap(await env.ARTICLE_WRITER.getByName(id).createDraft(id, draft));
+  const article = unwrap(await env.ARTICLE_WRITER.getByName(id).createDraft(id, draft));
+  waitUntil(announceArticle(env, article));
+  return article;
 }
 export async function createArticleFromDocuments(env: CloudflareEnv, documents: ArticleDocuments) {
   const id = crypto.randomUUID();
-  return unwrap(await env.ARTICLE_WRITER.getByName(id).createDocuments(id, documents));
+  const article = unwrap(await env.ARTICLE_WRITER.getByName(id).createDocuments(id, documents));
+  waitUntil(announceArticle(env, article));
+  return article;
 }
 export async function updateArticleFromDraft(
   env: CloudflareEnv,
@@ -43,9 +49,11 @@ export async function updateArticleFromDraft(
   expectedUpdatedAt: string,
   draft: ArticleDraft & { visibility?: Visibility | undefined },
 ) {
-  return unwrap(
+  const result = unwrap(
     await env.ARTICLE_WRITER.getByName(id).updateDraft(id, expectedHash, expectedUpdatedAt, draft),
   );
+  if (result.status === "updated") waitUntil(announceArticle(env, result.article));
+  return result;
 }
 export async function updateArticleFromDocuments(
   env: CloudflareEnv,
@@ -54,7 +62,7 @@ export async function updateArticleFromDocuments(
   expectedUpdatedAt: string,
   documents: ArticleDocuments,
 ) {
-  return unwrap(
+  const result = unwrap(
     await env.ARTICLE_WRITER.getByName(id).updateDocuments(
       id,
       expectedHash,
@@ -62,6 +70,8 @@ export async function updateArticleFromDocuments(
       documents,
     ),
   );
+  if (result.status === "updated") waitUntil(announceArticle(env, result.article));
+  return result;
 }
 
 export async function updateArticleTranslationFromDraft(
@@ -71,7 +81,7 @@ export async function updateArticleTranslationFromDraft(
   expectedUpdatedAt: string,
   draft: ArticleTranslationDraft,
 ) {
-  return unwrap(
+  const result = unwrap(
     await env.ARTICLE_WRITER.getByName(id).updateTranslation(
       id,
       expectedHash,
@@ -79,6 +89,8 @@ export async function updateArticleTranslationFromDraft(
       draft,
     ),
   );
+  if (result.status === "updated") waitUntil(announceArticle(env, result.article));
+  return result;
 }
 
 export async function setArticleVisibility(
@@ -88,7 +100,7 @@ export async function setArticleVisibility(
   expectedUpdatedAt: string,
   visibility: Visibility,
 ) {
-  return unwrap(
+  const article = unwrap(
     await env.ARTICLE_WRITER.getByName(id).setVisibility(
       id,
       expectedHash,
@@ -96,6 +108,8 @@ export async function setArticleVisibility(
       visibility,
     ),
   );
+  if (article) waitUntil(announceArticle(env, article));
+  return article;
 }
 export async function deleteArticle(
   env: CloudflareEnv,

@@ -6,11 +6,20 @@ import { env } from "cloudflare:workers";
 import { listArticles, localizeArticles } from "@/articles";
 import { ArticleList } from "@/articles/components/article-list";
 import { getPrincipal } from "@/auth/owner";
-import { localizedAlternates, localizedPath } from "@/i18n/registry";
+import { interfaceLocales, localizedAlternates, localizedPath } from "@/i18n/registry";
 import { getInterfaceI18n } from "@/i18n/server";
 import { useInterfaceI18n } from "@/i18n/client";
 import { PageLayout } from "@/shell/page-layout";
-import { siteDescription, siteName, siteRepository } from "@/shell/site";
+import {
+  siteAuthor,
+  siteAuthorUrl,
+  siteDescription,
+  siteName,
+  siteOrigin,
+  siteRepository,
+} from "@/shell/site";
+
+const socialImage = new URL("/og-base.jpg", siteOrigin).href;
 
 const getHome = createServerFn({ method: "GET" }).handler(async () => {
   const i18n = getInterfaceI18n();
@@ -24,6 +33,15 @@ const getHome = createServerFn({ method: "GET" }).handler(async () => {
     alternates: localizedAlternates("/", articleLocaleSchema.options, env.SITE_URL),
     articles: await localizeArticles(env, page.articles, i18n.code),
     canonical: new URL(localizedPath("/", i18n.language), env.SITE_URL).href,
+    structuredData: JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: siteName,
+      description: siteDescription,
+      url: new URL("/", env.SITE_URL).href,
+      inLanguage: interfaceLocales.map(({ code }) => code),
+      author: { "@type": "Person", name: siteAuthor, url: siteAuthorUrl },
+    }),
   };
 });
 
@@ -37,7 +55,13 @@ export const Route = createFileRoute("/")({
       ...(loaderData ? [{ property: "og:url", content: loaderData.canonical }] : []),
       { property: "og:site_name", content: siteName },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      { property: "og:image", content: socialImage },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:alt", content: siteName },
+      { name: "robots", content: "index, follow, max-image-preview:large" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: socialImage },
       { name: "twitter:title", content: siteName },
       { name: "twitter:description", content: siteDescription },
     ],
@@ -52,11 +76,12 @@ export const Route = createFileRoute("/")({
 });
 
 function HomePage() {
-  const { articles } = Route.useLoaderData();
+  const { articles, structuredData } = Route.useLoaderData();
   const i18n = useInterfaceI18n();
 
   return (
     <PageLayout action={null} hideTitle title={i18n.messages.articles.title}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
       <ArticleList articles={articles} locale={i18n.code} empty={i18n.messages.articles.empty} />
       <footer className="home-footer">
         <a href="https://x.com/yiming9876" target="_blank" rel="noopener noreferrer">

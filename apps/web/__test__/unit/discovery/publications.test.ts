@@ -1,7 +1,7 @@
 import type { ArticleLocale, ArticleSummary } from "@my-blog/content";
 import { describe, expect, it } from "vite-plus/test";
 
-import { createLlmsText, createRssFeed } from "@/discovery/publications";
+import { createLlmsFullText, createLlmsText, createRssFeed } from "@/discovery/publications";
 
 const publicArticle = {
   id: "6d4f2e69-80ac-4ba5-94b1-6f83d8d5cf1b",
@@ -92,10 +92,16 @@ describe("public discovery serialization", () => {
     );
     expect(text.indexOf("## API")).toBeLessThan(text.indexOf("## Articles"));
     expect(text).toContain(
-      "- [XML <与> \\[Markdown\\]](https://knowledge.example/articles/6d4f2e69-80ac-4ba5-94b1-6f83d8d5cf1b): 第一行 & details 第二行",
+      "- [XML <与> \\[Markdown\\]](https://knowledge.example/articles/6d4f2e69-80ac-4ba5-94b1-6f83d8d5cf1b.md): 第一行 & details 第二行",
     );
     expect(text).not.toContain("Private title");
     expect(text).not.toContain(privateArticle.id);
+  });
+
+  it("joins article Markdown under its canonical address", () => {
+    expect(createLlmsFullText([{ id: "a", markdown: "# 正文\n" }], origin)).toBe(
+      "# my blog\n\n> Pleasure1234's public multilingual knowledge library.\n\nSource: https://knowledge.example/articles/a\n\n# 正文\n",
+    );
   });
 
   it("emits valid empty representations", () => {

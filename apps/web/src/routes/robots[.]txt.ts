@@ -12,6 +12,7 @@ export const Route = createFileRoute("/robots.txt")({
             "Allow: /api/openapi.json",
             "Disallow: /api/",
             "Disallow: /articles/new",
+            "Content-Signal: search=yes, ai-input=yes",
             "",
             `Sitemap: ${new URL("/sitemap.xml", env.SITE_URL).href}`,
             "",

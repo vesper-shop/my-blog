@@ -98,6 +98,16 @@ describe("worker entry", () => {
     expect(state.render).toHaveBeenCalledOnce();
   });
 
+  it("negotiates article Markdown", async () => {
+    await fetchPage("https://knowledge.example/articles/public?lang=en", {
+      headers: { accept: "text/markdown, text/html" },
+    });
+    expect(state.render).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ url: "https://knowledge.example/articles/public.md?lang=en" }),
+    );
+    expect(state.pages.size).toBe(0);
+  });
+
   it("never caches private or unknown articles", async () => {
     await fetchPage("https://knowledge.example/articles/private");
     await fetchPage("https://knowledge.example/articles/missing");

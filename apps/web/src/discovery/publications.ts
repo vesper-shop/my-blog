@@ -63,7 +63,7 @@ export function createLlmsText(articles: readonly ArticleSummary[], origin: URL)
   const links = articles
     .filter((article) => article.visibility === "public")
     .map((article) => {
-      const articleUrl = new URL(`/articles/${article.id}`, origin).href;
+      const articleUrl = new URL(`/articles/${article.id}.md`, origin).href;
       const title = article.editions.zh.title
         .replaceAll(/\s+/gu, " ")
         .trim()
@@ -79,7 +79,8 @@ export function createLlmsText(articles: readonly ArticleSummary[], origin: URL)
     "",
     `> ${siteDescription}`,
     "",
-    "This index contains only public articles. Article pages are canonical; Chinese is the primary edition.",
+    "Every public article is listed below as Markdown. Remove `.md` for the canonical page; add `?lang=en` or `?lang=ja` for a translation. Chinese is the primary edition.",
+    `All articles in one file: ${new URL("/llms-full.txt", origin).href}.`,
     `An RSS feed of recent articles is available at ${new URL("/rss.xml", origin).href}.`,
     "",
     "## API",
@@ -91,5 +92,17 @@ export function createLlmsText(articles: readonly ArticleSummary[], origin: URL)
     "",
     ...(links.length > 0 ? links : ["No public articles are available."]),
     "",
+  ].join("\n");
+}
+
+export function createLlmsFullText(
+  articles: readonly { id: string; markdown: string }[],
+  origin: URL,
+): string {
+  return [
+    `# ${siteName}\n\n> ${siteDescription}\n`,
+    ...articles.map(
+      ({ id, markdown }) => `Source: ${new URL(`/articles/${id}`, origin).href}\n\n${markdown}`,
+    ),
   ].join("\n");
 }

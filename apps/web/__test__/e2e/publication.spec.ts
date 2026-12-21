@@ -346,12 +346,28 @@ test("keeps the two public tabs searchable, localized, and keyboard reachable", 
   expect(englishRss).toContain("<title>Extensible Knowledge Boundaries</title>");
   expect(englishRss).toContain("/articles/11111111-1111-4111-8111-111111111111?lang=en</link>");
   expect((await page.request.get("/rss.xml?lang=fr")).status()).toBe(400);
+  expect(await (await page.request.get("/")).text()).toContain('"@type":"WebSite"');
   const llmsResponse = await page.request.get("/llms.txt");
   expect(llmsResponse.status()).toBe(200);
   expect(llmsResponse.headers()["content-type"]).toContain("text/plain");
   const llms = await llmsResponse.text();
   expect(llms).toContain("/articles/11111111-1111-4111-8111-111111111111");
   expect(llms).not.toContain("Private deletion fixture");
+  const fullText = await (await page.request.get("/llms-full.txt")).text();
+  expect(fullText).toContain("/articles/11111111-1111-4111-8111-111111111111");
+  expect(fullText).not.toContain("Private deletion fixture");
+  const markdown = await page.request.get(
+    "/articles/11111111-1111-4111-8111-111111111111.md?lang=en",
+  );
+  expect(markdown.headers()["content-type"]).toBe("text/markdown; charset=utf-8");
+  expect(await markdown.text()).toContain("title: Extensible Knowledge Boundaries");
+  const negotiated = await page.request.get("/articles/11111111-1111-4111-8111-111111111111", {
+    headers: { accept: "text/markdown" },
+  });
+  expect(negotiated.headers()["content-type"]).toBe("text/markdown; charset=utf-8");
+  expect(
+    (await page.request.get("/articles/33333333-3333-4333-8333-333333333333.md")).status(),
+  ).toBe(404);
 
   await page.getByRole("button", { name: "切换语言: English" }).click();
   await expect(page.getByRole("navigation", { name: "Primary navigation" })).toHaveCount(0);

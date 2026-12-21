@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ExploreRouteImport } from './routes/explore'
+import { Route as LlmsFullDottxtRouteImport } from './routes/llms-full[.]txt'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as RssDotxmlRouteImport } from './routes/rss[.]xml'
@@ -22,6 +23,7 @@ import { Route as ApiOpenapiDotjsonRouteImport } from './routes/api/openapi[.]js
 import { Route as ApiTagsRouteImport } from './routes/api/tags'
 import { Route as ArticlesIdRouteImport } from './routes/articles/$id'
 import { Route as ArticlesNewRouteImport } from './routes/articles/new'
+import { Route as ArticlesChar123idChar125DotmdRouteImport } from './routes/articles/{$id}[.]md'
 import { Route as ImgNameRouteImport } from './routes/img.$name'
 import { Route as ApiArticlesIndexRouteImport } from './routes/api/articles/index'
 import { Route as ApiArticlesIdRouteImport } from './routes/api/articles/$id'
@@ -39,6 +41,11 @@ const IndexRoute = IndexRouteImport.update({
 const ExploreRoute = ExploreRouteImport.update({
   id: '/explore',
   path: '/explore',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LlmsFullDottxtRoute = LlmsFullDottxtRouteImport.update({
+  id: '/llms-full.txt',
+  path: '/llms-full.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
@@ -97,6 +104,12 @@ const ArticlesNewRoute = ArticlesNewRouteImport.update({
   path: '/articles/new',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ArticlesChar123idChar125DotmdRoute =
+  ArticlesChar123idChar125DotmdRouteImport.update({
+    id: '/articles/{$id}.md',
+    path: '/articles/{$id}.md',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ImgNameRoute = ImgNameRouteImport.update({
   id: '/img/$name',
   path: '/img/$name',
@@ -142,6 +155,7 @@ const ArticlesIdOpengraphImageRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/explore': typeof ExploreRoute
+  '/llms-full.txt': typeof LlmsFullDottxtRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/rss.xml': typeof RssDotxmlRoute
@@ -153,6 +167,7 @@ export interface FileRoutesByFullPath {
   '/api/tags': typeof ApiTagsRoute
   '/articles/$id': typeof ArticlesIdRoute
   '/articles/new': typeof ArticlesNewRoute
+  '/articles/{$id}.md': typeof ArticlesChar123idChar125DotmdRoute
   '/img/$name': typeof ImgNameRoute
   '/api/articles/$id': typeof ApiArticlesIdRoute
   '/api/auth/callback': typeof ApiAuthCallbackRoute
@@ -165,6 +180,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/explore': typeof ExploreRoute
+  '/llms-full.txt': typeof LlmsFullDottxtRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/rss.xml': typeof RssDotxmlRoute
@@ -176,6 +192,7 @@ export interface FileRoutesByTo {
   '/api/tags': typeof ApiTagsRoute
   '/articles/$id': typeof ArticlesIdRoute
   '/articles/new': typeof ArticlesNewRoute
+  '/articles/{$id}.md': typeof ArticlesChar123idChar125DotmdRoute
   '/img/$name': typeof ImgNameRoute
   '/api/articles/$id': typeof ApiArticlesIdRoute
   '/api/auth/callback': typeof ApiAuthCallbackRoute
@@ -189,6 +206,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/explore': typeof ExploreRoute
+  '/llms-full.txt': typeof LlmsFullDottxtRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/rss.xml': typeof RssDotxmlRoute
@@ -200,6 +218,7 @@ export interface FileRoutesById {
   '/api/tags': typeof ApiTagsRoute
   '/articles/$id': typeof ArticlesIdRoute
   '/articles/new': typeof ArticlesNewRoute
+  '/articles/{$id}.md': typeof ArticlesChar123idChar125DotmdRoute
   '/img/$name': typeof ImgNameRoute
   '/api/articles/$id': typeof ApiArticlesIdRoute
   '/api/auth/callback': typeof ApiAuthCallbackRoute
@@ -214,6 +233,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/explore'
+    | '/llms-full.txt'
     | '/llms.txt'
     | '/robots.txt'
     | '/rss.xml'
@@ -225,6 +245,7 @@ export interface FileRouteTypes {
     | '/api/tags'
     | '/articles/$id'
     | '/articles/new'
+    | '/articles/{$id}.md'
     | '/img/$name'
     | '/api/articles/$id'
     | '/api/auth/callback'
@@ -237,6 +258,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/explore'
+    | '/llms-full.txt'
     | '/llms.txt'
     | '/robots.txt'
     | '/rss.xml'
@@ -248,6 +270,7 @@ export interface FileRouteTypes {
     | '/api/tags'
     | '/articles/$id'
     | '/articles/new'
+    | '/articles/{$id}.md'
     | '/img/$name'
     | '/api/articles/$id'
     | '/api/auth/callback'
@@ -260,6 +283,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/explore'
+    | '/llms-full.txt'
     | '/llms.txt'
     | '/robots.txt'
     | '/rss.xml'
@@ -271,6 +295,7 @@ export interface FileRouteTypes {
     | '/api/tags'
     | '/articles/$id'
     | '/articles/new'
+    | '/articles/{$id}.md'
     | '/img/$name'
     | '/api/articles/$id'
     | '/api/auth/callback'
@@ -284,6 +309,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ExploreRoute: typeof ExploreRoute
+  LlmsFullDottxtRoute: typeof LlmsFullDottxtRoute
   LlmsDottxtRoute: typeof LlmsDottxtRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   RssDotxmlRoute: typeof RssDotxmlRoute
@@ -295,6 +321,7 @@ export interface RootRouteChildren {
   ApiTagsRoute: typeof ApiTagsRoute
   ArticlesIdRoute: typeof ArticlesIdRoute
   ArticlesNewRoute: typeof ArticlesNewRoute
+  ArticlesChar123idChar125DotmdRoute: typeof ArticlesChar123idChar125DotmdRoute
   ImgNameRoute: typeof ImgNameRoute
   ApiArticlesIdRoute: typeof ApiArticlesIdRoute
   ApiAuthCallbackRoute: typeof ApiAuthCallbackRoute
@@ -319,6 +346,13 @@ declare module '@tanstack/react-router' {
       path: '/explore'
       fullPath: '/explore'
       preLoaderRoute: typeof ExploreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/llms-full.txt': {
+      id: '/llms-full.txt'
+      path: '/llms-full.txt'
+      fullPath: '/llms-full.txt'
+      preLoaderRoute: typeof LlmsFullDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/llms.txt': {
@@ -398,6 +432,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ArticlesNewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/articles/{$id}.md': {
+      id: '/articles/{$id}.md'
+      path: '/articles/{$id}.md'
+      fullPath: '/articles/{$id}.md'
+      preLoaderRoute: typeof ArticlesChar123idChar125DotmdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/img/$name': {
       id: '/img/$name'
       path: '/img/$name'
@@ -460,6 +501,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ExploreRoute: ExploreRoute,
+  LlmsFullDottxtRoute: LlmsFullDottxtRoute,
   LlmsDottxtRoute: LlmsDottxtRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   RssDotxmlRoute: RssDotxmlRoute,
@@ -472,6 +514,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiTagsRoute: ApiTagsRoute,
   ArticlesIdRoute: ArticlesIdRoute,
   ArticlesNewRoute: ArticlesNewRoute,
+  ArticlesChar123idChar125DotmdRoute: ArticlesChar123idChar125DotmdRoute,
   ImgNameRoute: ImgNameRoute,
   ApiArticlesIdRoute: ApiArticlesIdRoute,
   ApiAuthCallbackRoute: ApiAuthCallbackRoute,

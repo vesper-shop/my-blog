@@ -1,5 +1,5 @@
 import { env } from "cloudflare:workers";
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import {
   createArticleFromDocuments,
@@ -23,6 +23,7 @@ const actors = vi.hoisted(() => ({
   create: (_name: string): unknown => {
     throw new Error("ArticleWriter is not loaded");
   },
+  background: new Array<Promise<unknown>>(),
 }));
 
 vi.mock("cloudflare:workers", async () => {
@@ -36,6 +37,7 @@ vi.mock("cloudflare:workers", async () => {
     }
   }
   const env = {
+    SITE_URL: "https://blog.kawa.ee",
     KNOWLEDGE_BUCKET: storage.bucket,
     KNOWLEDGE_CACHE: storage.kv,
     ARTICLE_WRITER: {
@@ -45,7 +47,10 @@ vi.mock("cloudflare:workers", async () => {
       },
     },
   };
-  return { DurableObject, env };
+  const waitUntil = (task: Promise<unknown>) => {
+    actors.background.push(task);
+  };
+  return { DurableObject, env, waitUntil };
 });
 
 actors.create = () => {
@@ -61,6 +66,8 @@ actors.create = () => {
   return Reflect.construct(ArticleWriter, [ctx, env]);
 };
 
+const submit = vi.fn<typeof fetch>();
+
 const draft = { title: "标题", summary: "摘要", tags: ["notes/daily-life"], body: "正文" };
 const source = (title: string) =>
   `---\ntitle: ${title}\nsummary: ${title}\ntags: [notes]\n---\nBody`;
@@ -68,8 +75,13 @@ const source = (title: string) =>
 beforeEach(() => {
   resetStorage();
   actors.writers.clear();
+  actors.background.length = 0;
   vi.restoreAllMocks();
+  submit.mockReset().mockImplementation(async () => new Response(null, { status: 202 }));
+  vi.stubGlobal("fetch", submit);
 });
+
+afterEach(() => vi.unstubAllGlobals());
 
 describe("article creation", () => {
   it("creates a public article from an editor draft", async () => {
@@ -235,5 +247,42 @@ describe("owner listings", () => {
     await expect(listOwnerTags(env, "Notes")).resolves.toEqual([
       { path: "notes/daily-life", count: 1 },
     ]);
+  });
+});
+
+describe("search engine announcements", () => {
+  it("submits every edition of a public article", async () => {
+    const article = await createArticleFromDocuments(env, {
+      zh: source("中文"),
+      en: source("English"),
+    });
+    await Promise.all(actors.background);
+    expect(submit).toHaveBeenCalledExactlyOnceWith(
+      "https://api.indexnow.org/indexnow",
+      expect.objectContaining({
+        body: expect.stringContaining(
+          JSON.stringify([
+            `https://blog.kawa.ee/articles/${article.id}`,
+            `https://blog.kawa.ee/articles/${article.id}?lang=en`,
+          ]),
+        ),
+      }),
+    );
+  });
+
+  it("keeps private and daily articles unannounced", async () => {
+    await createArticleFromDraft(env, { ...draft, tags: ["Daily/life"] });
+    const article = await createArticleFromDraft(env, draft);
+    submit.mockClear();
+    await setArticleVisibility(env, article.id, article.contentHash, article.updatedAt, "private");
+    await Promise.all(actors.background);
+    expect(submit).not.toHaveBeenCalled();
+  });
+
+  it("keeps the article when a submission is refused", async () => {
+    submit.mockResolvedValue(new Response(null, { status: 429 }));
+    const article = await createArticleFromDraft(env, draft);
+    await expect(Promise.all(actors.background)).rejects.toThrow("IndexNow returned 429");
+    await expect(getOwnerArticle(env, article.id)).resolves.toEqual(article);
   });
 });

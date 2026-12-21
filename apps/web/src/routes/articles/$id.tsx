@@ -41,7 +41,7 @@ import { getPrincipal } from "@/auth/owner";
 import { interfaceLocales, localizedAlternates, localizedPath } from "@/i18n/registry";
 import { getInterfaceI18n } from "@/i18n/server";
 import { useInterfaceI18n } from "@/i18n/client";
-import { siteAuthor, siteName } from "@/shell/site";
+import { siteAuthor, siteAuthorUrl, siteName } from "@/shell/site";
 import { ThemeAction } from "@/theme/components/theme-action";
 
 const articleSearchSchema = z.object({
@@ -49,6 +49,12 @@ const articleSearchSchema = z.object({
   from: z.string().optional(),
   locale: z.string().optional(),
 });
+
+const socialImageUrl = (id: string, contentHash: string) =>
+  new URL(
+    `/articles/${id}/opengraph-image?v=${contentHash}-${articleOpenGraphVersion}`,
+    env.SITE_URL,
+  ).href;
 
 const getArticleMetadataTags = createServerFn({ method: "GET" })
   .validator(z.object({ id: z.string() }))
@@ -61,13 +67,12 @@ const getArticleMetadataTags = createServerFn({ method: "GET" })
     const edition = translation === undefined ? article.editions.zh : translation;
     const path = `/articles/${article.id}`;
     const canonical = new URL(localizedPath(path, language), env.SITE_URL);
-    const socialImage = new URL(`/articles/${article.id}/opengraph-image`, env.SITE_URL);
-    socialImage.searchParams.set("v", `${article.contentHash}-${articleOpenGraphVersion}`);
     return {
       alternates: localizedAlternates(path, Object.keys(article.editions), env.SITE_URL),
       canonical: canonical.href,
       createdAt: article.createdAt,
-      socialImage: socialImage.href,
+      markdown: new URL(localizedPath(`${path}.md`, language), env.SITE_URL).href,
+      socialImage: socialImageUrl(article.id, article.contentHash),
       summary: edition.summary,
       tags: article.tags,
       title: edition.title,
@@ -121,6 +126,7 @@ const getArticlePage = createServerFn({ method: "GET" })
       [adjacent.previous, adjacent.next].filter((summary) => summary !== null),
       i18n.code,
     );
+    const pageUrl = new URL(localizedPath(`/articles/${article.id}`, language), env.SITE_URL).href;
     const adjacentLink = (summary: ArticleSummary | null) => {
       const localized = summary && neighbours.find(({ id }) => id === summary.id);
       if (!localized) return null;
@@ -148,15 +154,33 @@ const getArticlePage = createServerFn({ method: "GET" })
         article.visibility === "public"
           ? JSON.stringify({
               "@context": "https://schema.org",
-              "@type": "BlogPosting",
-              headline: text.title,
-              description: text.summary,
-              url: new URL(localizedPath(`/articles/${article.id}`, language), env.SITE_URL).href,
-              inLanguage: locale === "zh" ? "zh-CN" : locale,
-              datePublished: article.createdAt,
-              dateModified: article.updatedAt,
-              keywords: article.tags,
-              author: { "@type": "Person", name: siteAuthor },
+              "@graph": [
+                {
+                  "@type": "BlogPosting",
+                  headline: text.title,
+                  description: text.summary,
+                  url: pageUrl,
+                  mainEntityOfPage: pageUrl,
+                  inLanguage: locale === "zh" ? "zh-CN" : locale,
+                  datePublished: article.createdAt,
+                  dateModified: article.updatedAt,
+                  keywords: article.tags,
+                  image: socialImageUrl(article.id, article.contentHash),
+                  author: { "@type": "Person", name: siteAuthor, url: siteAuthorUrl },
+                },
+                {
+                  "@type": "BreadcrumbList",
+                  itemListElement: [
+                    {
+                      "@type": "ListItem",
+                      position: 1,
+                      name: siteName,
+                      item: new URL(localizedPath("/", language), env.SITE_URL).href,
+                    },
+                    { "@type": "ListItem", position: 2, name: text.title },
+                  ],
+                },
+              ],
             }).replaceAll("<", "\\u003c")
           : null,
       title: text.title,
@@ -190,7 +214,7 @@ export const Route = createFileRoute("/articles/$id")({
         { title: `${metadata.title} · ${siteName}` },
         { name: "description", content: metadata.summary },
         { name: "keywords", content: metadata.tags.join(",") },
-        { name: "robots", content: "index, follow" },
+        { name: "robots", content: "index, follow, max-image-preview:large" },
         { property: "og:title", content: metadata.title },
         { property: "og:description", content: metadata.summary },
         { property: "og:url", content: metadata.canonical },
@@ -201,6 +225,8 @@ export const Route = createFileRoute("/articles/$id")({
         { property: "og:image:height", content: "630" },
         { property: "og:image:alt", content: metadata.title },
         { property: "og:type", content: "article" },
+        { property: "article:author", content: siteAuthorUrl },
+        ...metadata.tags.map((tag) => ({ property: "article:tag", content: tag })),
         { property: "article:published_time", content: metadata.createdAt },
         { property: "article:modified_time", content: metadata.updatedAt },
         { name: "twitter:card", content: "summary_large_image" },
@@ -211,6 +237,7 @@ export const Route = createFileRoute("/articles/$id")({
       ],
       links: [
         { rel: "canonical", href: metadata.canonical },
+        { rel: "alternate", type: "text/markdown", href: metadata.markdown },
         ...metadata.alternates.map((alternate) => ({ rel: "alternate", ...alternate })),
       ],
     };

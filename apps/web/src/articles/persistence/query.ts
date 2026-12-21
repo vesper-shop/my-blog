@@ -24,10 +24,14 @@ const tagsOf = (row: ArticleRow) =>
     .parse(JSON.parse(row.tagsJson))
     .map((tag) => tag.toLocaleLowerCase("en-US"));
 
-const hasTag = (row: ArticleRow, tag: string) =>
-  tagsOf(row).some((name) => name === tag || name.startsWith(`${tag}/`));
+const hasTag = (tags: readonly string[], tag: string) =>
+  tags.some((name) => name === tag || name.startsWith(`${tag}/`));
 
-const discoverable = (row: ArticleRow) => !hasTag(row, "daily");
+export const discoverable = (tags: readonly string[]) =>
+  !hasTag(
+    tags.map((tag) => tag.toLocaleLowerCase("en-US")),
+    "daily",
+  );
 
 export const authorized = (principal: Principal) => (row: ArticleRow) =>
   principal !== "anonymous" || row.visibility === "public";
@@ -46,9 +50,9 @@ export async function listArticles(
   const cursor = input.cursor ? decodeCursor(input.cursor) : null;
   const rows = (await readIndex(env)).articles
     .filter(authorized(principal))
-    .filter((row) => tags.length > 0 || discoverable(row))
+    .filter((row) => tags.length > 0 || discoverable(tagsOf(row)))
     .filter((row) => !input.visibility || row.visibility === input.visibility)
-    .filter((row) => tags.every((tag) => hasTag(row, tag)))
+    .filter((row) => tags.every((tag) => hasTag(tagsOf(row), tag)))
     .filter(
       (row) =>
         !cursor ||
@@ -67,7 +71,7 @@ export async function listArticles(
 export async function adjacentArticles(env: CloudflareEnv, principal: Principal, id: string) {
   const rows = (await readIndex(env)).articles
     .filter(authorized(principal))
-    .filter(discoverable)
+    .filter((row) => discoverable(tagsOf(row)))
     .sort(newestFirst);
   const index = rows.findIndex((row) => row.id === id);
   const summary = (row: ArticleRow | undefined) =>
@@ -78,7 +82,7 @@ export async function adjacentArticles(env: CloudflareEnv, principal: Principal,
 export async function listPublicArticleSummaries(env: CloudflareEnv): Promise<ArticleSummary[]> {
   const { articles, translations } = await readIndex(env);
   return articles
-    .filter((row) => row.visibility === "public" && discoverable(row))
+    .filter((row) => row.visibility === "public" && discoverable(tagsOf(row)))
     .sort(newestFirst)
     .map((row) =>
       articleSummary(
@@ -97,7 +101,7 @@ export async function searchArticles(
   const term = query.trim().toLocaleLowerCase("en-US");
   return (await readIndex(env)).articles
     .filter(authorized(principal))
-    .filter(discoverable)
+    .filter((row) => discoverable(tagsOf(row)))
     .filter(
       (row) =>
         row.title.toLocaleLowerCase("en-US").includes(term) ||
