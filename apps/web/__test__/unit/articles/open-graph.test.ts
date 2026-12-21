@@ -1,5 +1,6 @@
 import { beforeEach, expect, it, vi } from "vite-plus/test";
 import type { ArticleSummary } from "@my-blog/content";
+import { ImageResponse } from "workers-og";
 import { renderOpenGraphImage } from "@/routes/articles/$id_/opengraph-image";
 
 const reads = vi.hoisted(() => ({
@@ -73,4 +74,37 @@ it("propagates cache failures instead of disguising them as successful image rea
     }),
   ).rejects.toThrow("KV unavailable");
   expect(reads.asset).not.toHaveBeenCalled();
+});
+
+it("first render", async () => {
+  const image = new Uint8Array([4, 5, 6]).buffer;
+  const font = new Uint8Array([7, 8, 9]).buffer;
+  const url = `https://example.com/articles/example/opengraph-image?v=${article.contentHash}-4`;
+  const render = () =>
+    renderOpenGraphImage({ request: new Request(url), params: { id: "example" } });
+  const fetcher = vi.fn();
+  vi.stubGlobal("fetch", fetcher);
+  vi.mocked(ImageResponse).mockImplementation(function () {
+    return new Response(image);
+  });
+  reads.cache.mockResolvedValue(null);
+
+  reads.asset.mockResolvedValueOnce(new Response(null, { status: 404 }));
+  await expect(render()).rejects.toThrow("Open Graph base could not be loaded");
+  reads.asset.mockResolvedValue(new Response("base"));
+  fetcher.mockResolvedValueOnce(new Response("no font"));
+  await expect(render()).rejects.toThrow("Open Graph font could not be loaded");
+  expect(reads.put).not.toHaveBeenCalled();
+
+  fetcher
+    .mockResolvedValueOnce(new Response("src: url(https://fonts.gstatic.com/a.ttf)"))
+    .mockResolvedValueOnce(new Response(font));
+  const response = await render();
+  expect(await response.arrayBuffer()).toEqual(image);
+  expect(fetcher).toHaveBeenLastCalledWith("https://fonts.gstatic.com/a.ttf");
+  expect(reads.put.mock.calls).toEqual([
+    [expect.stringMatching(/^og-font\/[0-9a-f]{16}$/u), font, { expirationTtl: 2_592_000 }],
+    [`og/${article.id}/${article.contentHash}-4.png`, image, { expirationTtl: 86_400 }],
+  ]);
+  vi.unstubAllGlobals();
 });

@@ -2,7 +2,7 @@ import { env } from "cloudflare:workers";
 import { getPrincipal } from "../auth/owner";
 import { getArticleRow } from "./persistence/document";
 import { siteOrigin } from "@/shell/site";
-import { fetchTweet, TwitterApiError, type Tweet } from "react-tweet/api";
+import type { Tweet } from "react-tweet/api";
 import { z } from "zod";
 import type { MarkdownEmbed } from "@my-blog/content";
 import {
@@ -13,7 +13,7 @@ import {
 } from "@my-blog/ui";
 
 import { requestCache } from "../request";
-import { completeTweetText } from "./tweet-text";
+import { fetchTweet } from "./tweet";
 
 import {
   cardProviders,
@@ -97,28 +97,12 @@ const readCard = requestCache(async (kind: CardProviderKind, id: string): Promis
   }
 });
 
-const readTweet = requestCache(async (id: string): Promise<Tweet | undefined> => {
+const readTweet = requestCache(async (id: string): Promise<Tweet | null> => {
   const key = `embed:twitter:${id}`;
   const cached = await env.KNOWLEDGE_CACHE.get<Tweet>(key, "json");
   if (cached) return cached;
-  let data: Tweet | undefined;
-  try {
-    ({ data } = await fetchTweet(id, {
-      signal: AbortSignal.timeout(6000),
-      headers: { Accept: "application/json", "User-Agent": "my-blog" },
-    }));
-  } catch (error) {
-    if (
-      error instanceof TwitterApiError ||
-      error instanceof TypeError ||
-      error instanceof SyntaxError ||
-      error instanceof DOMException
-    )
-      return undefined;
-    throw error;
-  }
-  if (!data) return data;
-  const tweet = await completeTweetText(data);
+  const tweet = await fetchTweet(id);
+  if (!tweet) return null;
   await env.KNOWLEDGE_CACHE.put(key, JSON.stringify(tweet), { expirationTtl: 3600 });
   return tweet;
 });
@@ -153,7 +137,7 @@ export async function readEmbed(embed: MarkdownEmbed): Promise<ResolvedEmbed> {
   }
   if (embed.kind === "twitter") {
     const id = new URL(embed.url).pathname.split("/")[3];
-    const tweet = id ? await readTweet(id) : undefined;
+    const tweet = id ? await readTweet(id) : null;
     return tweet
       ? { kind: "tweet", tweet, align: embed.align }
       : {

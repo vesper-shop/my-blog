@@ -13,7 +13,7 @@
     "types": "void prepare"
   },
   "dependencies": {
-    "@modelcontextprotocol/server": "2.5.0",
+    "@modelcontextprotocol/server": "2.6.0",
     "@my-blog/content": "workspace:*",
     "@my-blog/ui": "workspace:*",
     "@tanstack/react-router": "1.171.0",
@@ -37,6 +37,6 @@
     "@vitejs/plugin-react": "6.3.1",
     "tailwindcss": "4.3.5",
     "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0",
-    "void": "1.15.0"
+    "void": "1.18.1"
   }
 }

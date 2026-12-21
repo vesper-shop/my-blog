@@ -1,4 +1,4 @@
-import tweet from "../../fixtures/tweet.json";
+import { enrichTweet } from "react-tweet";
 import { afterEach, expect, it, vi } from "vite-plus/test";
 import { readEmbed } from "../../../src/articles/embeds";
 
@@ -373,104 +373,211 @@ it("reuses validated link and stock responses across calls without caching failu
   });
 });
 
-it("fetches structured Twitter data once and reuses the server cache", async () => {
-  const stored = new Map<string, string>();
-  repositoryCache.get.mockImplementation(async (key) => {
-    const value = stored.get(key);
-    return value ? JSON.parse(value) : null;
-  });
-  repositoryCache.put.mockImplementation(async (key, value) => {
-    stored.set(key, value);
-  });
-  const fetcher = vi.fn().mockImplementation(async () => Response.json(tweet));
+const status = {
+  type: "status",
+  id: "12345",
+  lang: "zh",
+  created_timestamp: 1790292066,
+  is_note_tweet: false,
+  raw_text: {
+    text: "R&amp;D 🚀 #tag $AAPL @someone https://t.co/link https://t.co/photo",
+    display_text_range: [0, 47],
+    facets: [
+      { type: "hashtag", indices: [10, 14], original: "tag" },
+      { type: "symbol", indices: [15, 20], original: "AAPL" },
+      { type: "mention", indices: [21, 29], original: "someone", id: "7" },
+      {
+        type: "url",
+        indices: [30, 47],
+        original: "https://t.co/link",
+        replacement: "http://example.com/full",
+        display: "example.com/full",
+      },
+      {
+        type: "media",
+        indices: [48, 66],
+        original: "https://t.co/photo",
+        replacement: "https://x.com/example/status/12345/photo/1",
+        display: "pic.x.com/photo",
+      },
+      { type: "bold", indices: [0, 7] },
+    ],
+  },
+  author: {
+    id: "1",
+    name: "Example 作者",
+    screen_name: "example",
+    avatar_url: "https://pbs.twimg.com/profile_images/avatar.jpg",
+    verification: { type: "individual" },
+  },
+  media: {
+    all: [
+      {
+        type: "photo",
+        url: "https://pbs.twimg.com/media/photo.jpg?name=orig",
+        width: 1960,
+        height: 1060,
+        altText: "图",
+      },
+    ],
+  },
+};
+const twitter = (id: string) =>
+  readEmbed({ kind: "twitter", url: `https://x.com/example/status/${id}`, align: "wide" });
+async function readTweet(value: object) {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => Response.json({ status: value })),
+  );
+  const result = await twitter("12345");
+  if (result.kind !== "tweet") throw new Error("Expected a tweet");
+  return result.tweet;
+}
+
+it("tweet request and cache", async () => {
+  const fetcher = vi.fn(async () => Response.json({ status }));
   vi.stubGlobal("fetch", fetcher);
-  const embed = {
-    kind: "twitter",
-    url: "https://x.com/example/status/12345",
-    align: "wide",
-  } satisfies Parameters<typeof readEmbed>[0];
-  for (let index = 0; index < 2; index++) {
-    const card = JSON.stringify(await readEmbed(embed));
-    expect(card).toContain("Example 作者");
-    expect(card).toContain("knowledge-test.jpg");
-    expect(card).not.toContain("widgets.js");
-  }
-  expect(fetcher).toHaveBeenCalledTimes(1);
-  expect(String(fetcher.mock.calls[0]?.[0])).toContain(
-    "https://cdn.syndication.twimg.com/tweet-result?",
+  const card = await twitter("12345");
+  expect(fetcher).toHaveBeenCalledExactlyOnceWith(
+    "https://api.fxtwitter.com/2/status/12345",
+    expect.objectContaining({ headers: { Accept: "application/json", "User-Agent": "my-blog" } }),
   );
-  expect(fetcher).toHaveBeenCalledWith(
-    expect.any(String),
-    expect.objectContaining({
-      headers: { Accept: "application/json", "User-Agent": "my-blog" },
-    }),
-  );
-  expect(repositoryCache.put).toHaveBeenCalledWith("embed:twitter:12345", JSON.stringify(tweet), {
+  if (card.kind !== "tweet") throw new Error("Expected a tweet");
+  const stored = JSON.stringify(card.tweet);
+  expect(repositoryCache.put).toHaveBeenCalledExactlyOnceWith("embed:twitter:12345", stored, {
     expirationTtl: 3600,
   });
 });
 
-it.each([
-  new Response("unavailable", { status: 404 }),
-  new Response("invalid json", { headers: { "content-type": "application/json" } }),
-  Response.json({ __typename: "TweetTombstone" }),
-])("keeps unavailable Twitter posts linked without caching failures", async (response) => {
-  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response));
-  const card = JSON.stringify(
-    await readEmbed({ kind: "twitter", url: "https://x.com/example/status/12345", align: "wide" }),
+it("tweet text and media", async () => {
+  const post = enrichTweet(await readTweet(status));
+  expect(post.created_at).toBe("2026-09-24T23:21:06.000Z");
+  expect(post.entities.map(({ type, text }) => [type, text])).toEqual([
+    ["text", "R&amp;D 🚀 "],
+    ["hashtag", "#tag"],
+    ["text", " "],
+    ["symbol", "$AAPL"],
+    ["text", " "],
+    ["mention", "@someone"],
+    ["text", " "],
+    ["url", "example.com/full"],
+  ]);
+  expect(post.mediaDetails).toMatchObject([
+    { type: "photo", ext_alt_text: "图", original_info: { width: 1960, height: 1060 } },
+  ]);
+  expect(post.user).toMatchObject({ is_blue_verified: true, profile_image_shape: "Circle" });
+});
+
+it("long tweet with media", async () => {
+  const text = "长".repeat(400);
+  const post = enrichTweet(
+    await readTweet({
+      ...status,
+      is_note_tweet: true,
+      raw_text: { ...status.raw_text, text, display_text_range: [0, 400] },
+    }),
   );
+  expect(post.entities.some(({ type }) => type === "media")).toBe(false);
+  expect(post.display_text_range).toEqual([0, 400]);
+  expect(post.mediaDetails).toHaveLength(1);
+});
+
+it.each([
+  ["video", "video"],
+  ["gif", "animated_gif"],
+])("tweet %s", async (type, expected) => {
+  const file = { container: "mp4", codec: "h264" };
+  const item = {
+    type,
+    url: "https://video.twimg.com/best.mp4",
+    thumbnail_url: "https://pbs.twimg.com/thumb.jpg",
+    width: 720,
+    height: 1280,
+    formats: [
+      { url: "https://video.twimg.com/list.m3u8", container: "m3u8" },
+      { url: "https://video.twimg.com/hevc.mp4", container: "mp4", codec: "hevc" },
+      { url: "https://video.twimg.com/plain.mp4", ...file },
+      { url: "https://video.twimg.com/best.mp4", bitrate: 832000, ...file },
+    ],
+  };
+  const { mediaDetails } = await readTweet({ ...status, media: { all: [item] } });
+  expect(mediaDetails).toMatchObject([
+    {
+      type: expected,
+      media_url_https: "https://pbs.twimg.com/thumb.jpg",
+      video_info: {
+        aspect_ratio: [720, 1280],
+        variants: [
+          { url: "https://video.twimg.com/plain.mp4", bitrate: 0 },
+          { url: "https://video.twimg.com/best.mp4", bitrate: 832000 },
+        ],
+      },
+    },
+  ]);
+});
+
+it("quoted tweet", async () => {
+  const author = { ...status.author, verification: { type: "organization" } };
+  const quote = { ...status, id: "67890", lang: null, author };
+  const tweet = await readTweet({ ...status, quote });
+  expect(tweet.quoted_tweet).toMatchObject({
+    id_str: "67890",
+    lang: "und",
+    user: { verified_type: "Business", profile_image_shape: "Square" },
+  });
+  expect(await readTweet({ ...status, quote: { type: "tombstone" } })).not.toHaveProperty(
+    "quoted_tweet",
+  );
+});
+
+it.each([
+  ["missing", async () => Response.json({ code: 404, status: null }, { status: 404 })],
+  ["invalid JSON", async () => new Response("<html>")],
+  ["empty", async () => Response.json({ status: null })],
+  [
+    "unescaped markup",
+    async () =>
+      Response.json({
+        status: { ...status, raw_text: { ...status.raw_text, text: "<img src=x onerror=x>" } },
+      }),
+  ],
+  [
+    "network failure",
+    async () => {
+      throw new TypeError("fetch failed");
+    },
+  ],
+])("unavailable tweet: %s", async (_, answer) => {
+  vi.stubGlobal("fetch", vi.fn(answer));
+  const card = JSON.stringify(await twitter("12345"));
   expect(card).toContain("Post preview is unavailable");
   expect(card).toContain("https://x.com/example/status/12345");
   expect(repositoryCache.put).not.toHaveBeenCalled();
 });
 
-it("completes long posts from the FxEmbed status text and keeps truncated posts when it fails", async () => {
-  const long = { ...tweet, text: "Opening words", note_tweet: { id: "note" } };
-  const status = {
-    tweet: {
-      is_note_tweet: true,
-      raw_text: {
-        text: "Opening words and the rest of the long post #knowledge https://t.co/full",
-        display_text_range: [0, 71],
-        facets: [
-          { type: "hashtag", indices: [44, 54], original: "knowledge" },
-          {
-            type: "url",
-            indices: [55, 71],
-            original: "https://t.co/full",
-            replacement: "https://example.com/full",
-            display: "example.com/full",
-          },
-          { type: "bold", indices: [0, 7] },
-        ],
-      },
+const redirect = (location: string) => new Response(null, { status: 302, headers: { location } });
+it.each([
+  ["private redirect", async () => redirect("http://localhost/admin")],
+  ["redirect loop", async () => redirect("https://example.com/again")],
+  ["other content", async () => Response.json({})],
+  [
+    "oversized page",
+    async () =>
+      new Response("x".repeat(524289), { headers: { "content-type": "text/html; charset=utf-8" } }),
+  ],
+  [
+    "timeout",
+    async () => {
+      throw new DOMException("Timed out", "TimeoutError");
     },
-  };
-  const fetcher = vi
-    .fn()
-    .mockImplementationOnce(async () => Response.json(long))
-    .mockImplementationOnce(async () => Response.json(status));
+  ],
+])("unavailable link: %s", async (_, answer) => {
+  const fetcher = vi.fn(answer);
   vi.stubGlobal("fetch", fetcher);
-  const embed = {
-    kind: "twitter",
-    url: "https://x.com/example/status/12345",
-    align: "wide",
-  } satisfies Parameters<typeof readEmbed>[0];
-  const complete = await readEmbed(embed);
-  expect(String(fetcher.mock.calls[1]?.[0])).toBe("https://api.fxtwitter.com/status/12345");
-  if (complete.kind !== "tweet") throw new Error("Expected a tweet");
-  expect(complete.tweet.text).toBe(status.tweet.raw_text.text);
-  expect(complete.tweet.note_tweet).toBeFalsy();
-  expect(complete.tweet.entities?.hashtags).toEqual([{ indices: [44, 54], text: "knowledge" }]);
-  expect(complete.tweet.entities?.urls[0]?.expanded_url).toBe("https://example.com/full");
-
-  fetcher
-    .mockImplementationOnce(async () => Response.json(long))
-    .mockImplementationOnce(async () => new Response("unavailable", { status: 503 }));
-  const truncated = await readEmbed({ ...embed, url: "https://x.com/example/status/67890" });
-  if (truncated.kind !== "tweet") throw new Error("Expected a tweet");
-  expect(truncated.tweet.text).toBe("Opening words");
-  expect(truncated.tweet.note_tweet).toEqual({ id: "note" });
+  const card = await readEmbed({ kind: "link", url: "https://example.com/page", align: "wide" });
+  expect(JSON.stringify(card)).toContain("unavailable");
+  expect(fetcher.mock.calls.length).toBeLessThanOrEqual(6);
+  expect(repositoryCache.put).not.toHaveBeenCalled();
 });
 
 it("renders public Telegram channel posts from the embed page", async () => {

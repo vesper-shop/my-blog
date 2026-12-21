@@ -85,6 +85,7 @@ export function MermaidBlock({ diagram, renderingDiagram, source }: MermaidBlock
         });
         const { svg } = await mermaid.render(`${id}-${version}`, source);
         target.innerHTML = svg;
+        for (const image of target.children) image.setAttribute("aria-label", diagram);
       }
 
       let rendering = render();
@@ -104,7 +105,7 @@ export function MermaidBlock({ diagram, renderingDiagram, source }: MermaidBlock
         scheme.removeEventListener("change", rerender);
       };
     },
-    [id, renderingDiagram, source],
+    [diagram, id, renderingDiagram, source],
   );
 
   return (

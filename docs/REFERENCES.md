@@ -2,7 +2,7 @@
 
 [Obsidian](https://help.obsidian.md/) informs portable Markdown, hierarchical tags and explicit links. [my-memos](https://github.com/Pleasurecruise/my-memos) informs chronology, reading/editor interactions and authentication. The owner-local `my-profile`, docu.md and tw93/Kami inform visual composition. These references do not change application routes or storage boundaries.
 
-[Magic UI Tweet Card](https://magicui.design/docs/components/tweet-card) (MIT) informs post composition. Its underlying [react-tweet](https://github.com/vercel/react-tweet) library (MIT) supplies the server API, text entities and media components as a dependency. [FxEmbed](https://github.com/FxEmbed/FxEmbed) (MIT) is called as a keyless public API for long-post text only; no code is copied.
+[Magic UI Tweet Card](https://magicui.design/docs/components/tweet-card) (MIT) informs post composition. Its underlying [react-tweet](https://github.com/vercel/react-tweet) library (MIT) supplies text entities and media components as a dependency. [FxEmbed](https://github.com/FxEmbed/FxEmbed) (MIT) is called as a keyless public API for posts; no code is copied.
 
 Use official [MCP](https://modelcontextprotocol.io/), [TanStack Start](https://tanstack.com/start), [Cloudflare](https://developers.cloudflare.com/) and [Vite Plus](https://viteplus.dev/) documentation for platform contracts.
 

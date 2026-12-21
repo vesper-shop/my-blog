@@ -21,8 +21,7 @@ export function TweetCard({
   align: MarkdownEmbed["align"];
   labels: PostTextLabels;
 }) {
-  const { note_tweet: _external, ...body } = tweet;
-  const post = enrichTweet(body);
+  const post = enrichTweet(tweet);
   const createdAt = new Date(post.created_at);
   const parts = Object.fromEntries(
     postDateFormat.formatToParts(createdAt).map(({ type, value }) => [type, value]),
