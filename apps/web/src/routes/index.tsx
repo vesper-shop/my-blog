@@ -40,7 +40,12 @@ const getHome = createServerFn({ method: "GET" }).handler(async () => {
       description: siteDescription,
       url: new URL("/", env.SITE_URL).href,
       inLanguage: interfaceLocales.map(({ code }) => code),
-      author: { "@type": "Person", name: siteAuthor, url: siteAuthorUrl },
+      author: {
+        "@type": "Person",
+        "@id": `${siteAuthorUrl}#person`,
+        name: siteAuthor,
+        url: siteAuthorUrl,
+      },
     }),
   };
 });

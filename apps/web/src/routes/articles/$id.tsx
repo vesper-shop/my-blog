@@ -165,7 +165,12 @@ const getArticlePage = createServerFn({ method: "GET" })
                   dateModified: article.updatedAt,
                   keywords: article.tags,
                   image: socialImageUrl(article.id, article.contentHash),
-                  author: { "@type": "Person", name: siteAuthor, url: siteAuthorUrl },
+                  author: {
+                    "@type": "Person",
+                    "@id": `${siteAuthorUrl}#person`,
+                    name: siteAuthor,
+                    url: siteAuthorUrl,
+                  },
                 },
                 {
                   "@type": "BreadcrumbList",
