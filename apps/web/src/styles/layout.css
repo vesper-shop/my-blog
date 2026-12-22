@@ -692,9 +692,6 @@ main:focus {
   padding: 0;
   list-style: none;
 }
-.article-toc li[data-depth="3"] {
-  padding-inline-start: 0.75rem;
-}
 .article-toc a {
   position: relative;
   display: grid;
@@ -730,6 +727,9 @@ main:focus {
   white-space: nowrap;
   opacity: 0;
   transition: opacity var(--duration-base) ease-out;
+}
+.article-toc [data-depth="3"] .article-toc-label {
+  padding-inline-start: 0.75rem;
 }
 .article-toc:is(:hover, :focus-within) a {
   grid-template-rows: 0 1fr;

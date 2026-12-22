@@ -1,19 +1,19 @@
 import { createHighlighterCore } from "@shikijs/core";
-import { createJavaScriptRawEngine } from "@shikijs/engine-javascript";
+import { createJavaScriptRegexEngine } from "@shikijs/engine-javascript";
 
-import css from "@shikijs/langs-precompiled/css";
-import html from "@shikijs/langs-precompiled/html";
-import javascript from "@shikijs/langs-precompiled/javascript";
-import json from "@shikijs/langs-precompiled/json";
-import jsx from "@shikijs/langs-precompiled/jsx";
-import markdown from "@shikijs/langs-precompiled/markdown";
-import shellscript from "@shikijs/langs-precompiled/shellscript";
-import sql from "@shikijs/langs-precompiled/sql";
-import svelte from "@shikijs/langs-precompiled/svelte";
-import tsx from "@shikijs/langs-precompiled/tsx";
-import typescript from "@shikijs/langs-precompiled/typescript";
-import vue from "@shikijs/langs-precompiled/vue";
-import yaml from "@shikijs/langs-precompiled/yaml";
+import css from "@shikijs/langs/css";
+import html from "@shikijs/langs/html";
+import javascript from "@shikijs/langs/javascript";
+import json from "@shikijs/langs/json";
+import jsx from "@shikijs/langs/jsx";
+import markdown from "@shikijs/langs/markdown";
+import shellscript from "@shikijs/langs/shellscript";
+import sql from "@shikijs/langs/sql";
+import svelte from "@shikijs/langs/svelte";
+import tsx from "@shikijs/langs/tsx";
+import typescript from "@shikijs/langs/typescript";
+import vue from "@shikijs/langs/vue";
+import yaml from "@shikijs/langs/yaml";
 import githubDark from "@shikijs/themes/github-dark";
 import githubLight from "@shikijs/themes/github-light";
 
@@ -34,5 +34,5 @@ export const markdownHighlighter = createHighlighterCore({
     yaml,
   ],
   themes: [githubDark, githubLight],
-  engine: createJavaScriptRawEngine(),
+  engine: createJavaScriptRegexEngine(),
 });
