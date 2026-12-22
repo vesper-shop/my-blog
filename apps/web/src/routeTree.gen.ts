@@ -16,6 +16,7 @@ import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as RssDotxmlRouteImport } from './routes/rss[.]xml'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as DotwellKnownAiCatalogDotjsonRouteImport } from './routes/[.]well-known/ai-catalog[.]json'
 import { Route as DotwellKnownApiCatalogRouteImport } from './routes/[.]well-known/api-catalog'
 import { Route as DotwellKnownOauthProtectedResourceRouteImport } from './routes/[.]well-known/oauth-protected-resource'
 import { Route as ApiMcpRouteImport } from './routes/api/mcp'
@@ -31,6 +32,7 @@ import { Route as ApiAuthCallbackRouteImport } from './routes/api/auth/callback'
 import { Route as ApiAuthSessionRouteImport } from './routes/api/auth/session'
 import { Route as ApiAuthSignInRouteImport } from './routes/api/auth/sign-in'
 import { Route as ApiAuthSignOutRouteImport } from './routes/api/auth/sign-out'
+import { Route as ApiMcpServerCardRouteImport } from './routes/api/mcp_.server-card'
 import { Route as ArticlesIdOpengraphImageRouteImport } from './routes/articles/$id_/opengraph-image'
 
 const IndexRoute = IndexRouteImport.update({
@@ -68,6 +70,12 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DotwellKnownAiCatalogDotjsonRoute =
+  DotwellKnownAiCatalogDotjsonRouteImport.update({
+    id: '/.well-known/ai-catalog.json',
+    path: '/.well-known/ai-catalog.json',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const DotwellKnownApiCatalogRoute = DotwellKnownApiCatalogRouteImport.update({
   id: '/.well-known/api-catalog',
   path: '/.well-known/api-catalog',
@@ -145,6 +153,11 @@ const ApiAuthSignOutRoute = ApiAuthSignOutRouteImport.update({
   path: '/api/auth/sign-out',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiMcpServerCardRoute = ApiMcpServerCardRouteImport.update({
+  id: '/api/mcp_/server-card',
+  path: '/api/mcp/server-card',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ArticlesIdOpengraphImageRoute =
   ArticlesIdOpengraphImageRouteImport.update({
     id: '/articles/$id_/opengraph-image',
@@ -160,6 +173,7 @@ export interface FileRoutesByFullPath {
   '/robots.txt': typeof RobotsDottxtRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/.well-known/ai-catalog.json': typeof DotwellKnownAiCatalogDotjsonRoute
   '/.well-known/api-catalog': typeof DotwellKnownApiCatalogRoute
   '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRoute
   '/api/mcp': typeof ApiMcpRoute
@@ -174,6 +188,7 @@ export interface FileRoutesByFullPath {
   '/api/auth/session': typeof ApiAuthSessionRoute
   '/api/auth/sign-in': typeof ApiAuthSignInRoute
   '/api/auth/sign-out': typeof ApiAuthSignOutRoute
+  '/api/mcp/server-card': typeof ApiMcpServerCardRoute
   '/articles/$id/opengraph-image': typeof ArticlesIdOpengraphImageRoute
   '/api/articles/': typeof ApiArticlesIndexRoute
 }
@@ -185,6 +200,7 @@ export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/.well-known/ai-catalog.json': typeof DotwellKnownAiCatalogDotjsonRoute
   '/.well-known/api-catalog': typeof DotwellKnownApiCatalogRoute
   '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRoute
   '/api/mcp': typeof ApiMcpRoute
@@ -199,6 +215,7 @@ export interface FileRoutesByTo {
   '/api/auth/session': typeof ApiAuthSessionRoute
   '/api/auth/sign-in': typeof ApiAuthSignInRoute
   '/api/auth/sign-out': typeof ApiAuthSignOutRoute
+  '/api/mcp/server-card': typeof ApiMcpServerCardRoute
   '/articles/$id/opengraph-image': typeof ArticlesIdOpengraphImageRoute
   '/api/articles': typeof ApiArticlesIndexRoute
 }
@@ -211,6 +228,7 @@ export interface FileRoutesById {
   '/robots.txt': typeof RobotsDottxtRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/.well-known/ai-catalog.json': typeof DotwellKnownAiCatalogDotjsonRoute
   '/.well-known/api-catalog': typeof DotwellKnownApiCatalogRoute
   '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRoute
   '/api/mcp': typeof ApiMcpRoute
@@ -225,6 +243,7 @@ export interface FileRoutesById {
   '/api/auth/session': typeof ApiAuthSessionRoute
   '/api/auth/sign-in': typeof ApiAuthSignInRoute
   '/api/auth/sign-out': typeof ApiAuthSignOutRoute
+  '/api/mcp_/server-card': typeof ApiMcpServerCardRoute
   '/articles/$id_/opengraph-image': typeof ArticlesIdOpengraphImageRoute
   '/api/articles/': typeof ApiArticlesIndexRoute
 }
@@ -238,6 +257,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/rss.xml'
     | '/sitemap.xml'
+    | '/.well-known/ai-catalog.json'
     | '/.well-known/api-catalog'
     | '/.well-known/oauth-protected-resource'
     | '/api/mcp'
@@ -252,6 +272,7 @@ export interface FileRouteTypes {
     | '/api/auth/session'
     | '/api/auth/sign-in'
     | '/api/auth/sign-out'
+    | '/api/mcp/server-card'
     | '/articles/$id/opengraph-image'
     | '/api/articles/'
   fileRoutesByTo: FileRoutesByTo
@@ -263,6 +284,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/rss.xml'
     | '/sitemap.xml'
+    | '/.well-known/ai-catalog.json'
     | '/.well-known/api-catalog'
     | '/.well-known/oauth-protected-resource'
     | '/api/mcp'
@@ -277,6 +299,7 @@ export interface FileRouteTypes {
     | '/api/auth/session'
     | '/api/auth/sign-in'
     | '/api/auth/sign-out'
+    | '/api/mcp/server-card'
     | '/articles/$id/opengraph-image'
     | '/api/articles'
   id:
@@ -288,6 +311,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/rss.xml'
     | '/sitemap.xml'
+    | '/.well-known/ai-catalog.json'
     | '/.well-known/api-catalog'
     | '/.well-known/oauth-protected-resource'
     | '/api/mcp'
@@ -302,6 +326,7 @@ export interface FileRouteTypes {
     | '/api/auth/session'
     | '/api/auth/sign-in'
     | '/api/auth/sign-out'
+    | '/api/mcp_/server-card'
     | '/articles/$id_/opengraph-image'
     | '/api/articles/'
   fileRoutesById: FileRoutesById
@@ -314,6 +339,7 @@ export interface RootRouteChildren {
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   RssDotxmlRoute: typeof RssDotxmlRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  DotwellKnownAiCatalogDotjsonRoute: typeof DotwellKnownAiCatalogDotjsonRoute
   DotwellKnownApiCatalogRoute: typeof DotwellKnownApiCatalogRoute
   DotwellKnownOauthProtectedResourceRoute: typeof DotwellKnownOauthProtectedResourceRoute
   ApiMcpRoute: typeof ApiMcpRoute
@@ -328,6 +354,7 @@ export interface RootRouteChildren {
   ApiAuthSessionRoute: typeof ApiAuthSessionRoute
   ApiAuthSignInRoute: typeof ApiAuthSignInRoute
   ApiAuthSignOutRoute: typeof ApiAuthSignOutRoute
+  ApiMcpServerCardRoute: typeof ApiMcpServerCardRoute
   ArticlesIdOpengraphImageRoute: typeof ArticlesIdOpengraphImageRoute
   ApiArticlesIndexRoute: typeof ApiArticlesIndexRoute
 }
@@ -381,6 +408,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.well-known/ai-catalog.json': {
+      id: '/.well-known/ai-catalog.json'
+      path: '/.well-known/ai-catalog.json'
+      fullPath: '/.well-known/ai-catalog.json'
+      preLoaderRoute: typeof DotwellKnownAiCatalogDotjsonRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/.well-known/api-catalog': {
@@ -488,6 +522,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSignOutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/mcp_/server-card': {
+      id: '/api/mcp_/server-card'
+      path: '/api/mcp/server-card'
+      fullPath: '/api/mcp/server-card'
+      preLoaderRoute: typeof ApiMcpServerCardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/articles/$id_/opengraph-image': {
       id: '/articles/$id_/opengraph-image'
       path: '/articles/$id/opengraph-image'
@@ -506,6 +547,7 @@ const rootRouteChildren: RootRouteChildren = {
   RobotsDottxtRoute: RobotsDottxtRoute,
   RssDotxmlRoute: RssDotxmlRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  DotwellKnownAiCatalogDotjsonRoute: DotwellKnownAiCatalogDotjsonRoute,
   DotwellKnownApiCatalogRoute: DotwellKnownApiCatalogRoute,
   DotwellKnownOauthProtectedResourceRoute:
     DotwellKnownOauthProtectedResourceRoute,
@@ -521,6 +563,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAuthSessionRoute: ApiAuthSessionRoute,
   ApiAuthSignInRoute: ApiAuthSignInRoute,
   ApiAuthSignOutRoute: ApiAuthSignOutRoute,
+  ApiMcpServerCardRoute: ApiMcpServerCardRoute,
   ArticlesIdOpengraphImageRoute: ArticlesIdOpengraphImageRoute,
   ApiArticlesIndexRoute: ApiArticlesIndexRoute,
 }

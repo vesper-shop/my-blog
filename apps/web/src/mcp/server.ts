@@ -2,6 +2,7 @@ import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 import { CfWorkerJsonSchemaValidator } from "@modelcontextprotocol/server/validators/cf-worker";
 
 import { isOwnerRequest } from "@/auth/owner";
+import { mcpServerInfo } from "@/mcp/info";
 import {
   createArticleInput,
   createArticleOperation,
@@ -22,10 +23,9 @@ import {
 } from "@/mcp/operations";
 
 function serverFor(env: CloudflareEnv) {
-  const server = new McpServer(
-    { name: "my-blog", version: "0.1.0" },
-    { jsonSchemaValidator: new CfWorkerJsonSchemaValidator() },
-  );
+  const server = new McpServer(mcpServerInfo, {
+    jsonSchemaValidator: new CfWorkerJsonSchemaValidator(),
+  });
 
   server.registerTool(
     "create_article",

@@ -48,5 +48,9 @@ describe("API discovery", () => {
       document.paths["/api/articles/{id}"].delete.requestBody.content["application/json"].schema,
     ).toMatchObject({ required: ["expectedHash", "expectedUpdatedAt"] });
     expect(Object.keys(document.paths["/api/tags"])).toEqual(["get"]);
+    expect(document.paths["/articles/{id}.md"].get.security).toEqual([]);
+    expect(document.paths["/api/articles"].get.responses["422"].content).toEqual({
+      "application/json": { schema: { $ref: "#/components/schemas/Error" } },
+    });
   });
 });

@@ -95,6 +95,7 @@ describe("worker entry", () => {
     const second = await fetchPage("https://knowledge.example/articles/public");
     expect(await second.text()).toBe("<html></html>");
     expect(second.headers.get("cache-control")).toBe("private, no-cache");
+    expect([first.headers.get("vary"), second.headers.get("vary")]).toEqual(["Accept", "Accept"]);
     expect(state.render).toHaveBeenCalledOnce();
   });
 
@@ -105,6 +106,18 @@ describe("worker entry", () => {
     expect(state.render).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ url: "https://knowledge.example/articles/public.md?lang=en" }),
     );
+    expect(state.pages.size).toBe(0);
+  });
+
+  it("home Markdown negotiation", async () => {
+    const response = await fetchPage("https://knowledge.example/", {
+      headers: { accept: "text/markdown" },
+    });
+    expect(state.render).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ url: "https://knowledge.example/llms.txt" }),
+    );
+    expect(response.headers.get("content-type")).toBe("text/markdown; charset=utf-8");
+    expect(response.headers.get("vary")).toBe("Accept");
     expect(state.pages.size).toBe(0);
   });
 

@@ -297,18 +297,24 @@ it("reuses public repository metadata and identifies GitHub rate limits without 
     .mockResolvedValue(
       new Response(JSON.stringify({ ...item, unused: "Provider metadata not needed by the card" })),
     );
+  fetcher.mockResolvedValueOnce(
+    new Response(null, {
+      status: 301,
+      headers: { location: "https://api.github.com/repositories/1" },
+    }),
+  );
   vi.stubGlobal("fetch", fetcher);
   await readEmbed({ kind: "github", repo: "owner/repo", align: "wide" });
   expect(repositoryCache.put).toHaveBeenCalledWith(
     "embed:github:owner/repo",
     JSON.stringify(item),
-    { expirationTtl: 3600 },
+    { expirationTtl: 86400 },
   );
   repositoryCache.get.mockResolvedValue(JSON.stringify(item));
   expect(
     JSON.stringify(await readEmbed({ kind: "github", repo: "Owner/Repo", align: "wide" })),
   ).toContain("Repository");
-  expect(fetcher).toHaveBeenCalledTimes(1);
+  expect(fetcher).toHaveBeenCalledTimes(2);
   repositoryCache.get.mockResolvedValue(null);
   repositoryCache.put.mockClear();
   fetcher.mockResolvedValue(

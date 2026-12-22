@@ -98,7 +98,7 @@ function HomePage() {
         >
           Bluesky
         </a>
-        <a href="https://t.me/yiming1234" target="_blank" rel="noopener noreferrer">
+        <a href="https://t.me/yiming9876" target="_blank" rel="noopener noreferrer">
           Telegram
         </a>
         <a href="https://design.kawa.ee" target="_blank" rel="noopener noreferrer">

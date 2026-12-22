@@ -9,8 +9,9 @@ import {
 } from "@/api/articles";
 import { apiDocumentationUrl, siteDescription, siteName } from "@/shell/site";
 
+const editionSummarySchema = articleTextSchema.omit({ markdown: true });
 const articleSummarySchema = articleSchema.extend({
-  editions: z.object({ zh: articleTextSchema.omit({ markdown: true }) }),
+  editions: z.object({ zh: editionSummarySchema }).catchall(editionSummarySchema),
 });
 
 export function createApiCatalog(origin: URL) {
@@ -38,7 +39,11 @@ export function createOpenApiDocument(origin: URL) {
     required: true,
     schema: { type: "string", format: "uuid" },
   };
-  const unauthorized = { description: "Missing or invalid credential" };
+  const failure = (description: string) => ({
+    description,
+    content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } },
+  });
+  const unauthorized = failure("Missing or invalid credential");
   const article = {
     content: {
       "application/json": { schema: z.toJSONSchema(z.object({ article: articleSchema })) },
@@ -51,7 +56,17 @@ export function createOpenApiDocument(origin: URL) {
     externalDocs: { url: apiDocumentationUrl },
     servers: [{ url: origin.origin }],
     security: [{ bearerAuth: [] }],
-    components: { securitySchemes: { bearerAuth: { type: "http", scheme: "bearer" } } },
+    components: {
+      securitySchemes: {
+        bearerAuth: {
+          type: "http",
+          scheme: "bearer",
+          bearerFormat: "JWT",
+          description: "Issuer and scopes are in /.well-known/oauth-protected-resource.",
+        },
+      },
+      schemas: { Error: z.toJSONSchema(z.object({ error: z.string() })) },
+    },
     paths: {
       "/api/articles": {
         get: {
@@ -86,7 +101,7 @@ export function createOpenApiDocument(origin: URL) {
               },
             },
             "401": unauthorized,
-            "422": { description: "Invalid query" },
+            "422": failure("Invalid query"),
           },
         },
         post: {
@@ -99,7 +114,7 @@ export function createOpenApiDocument(origin: URL) {
           responses: {
             "201": { description: "Created article", ...article },
             "401": unauthorized,
-            "422": { description: "Invalid article input" },
+            "422": failure("Invalid article input"),
           },
         },
       },
@@ -111,7 +126,7 @@ export function createOpenApiDocument(origin: URL) {
           responses: {
             "200": { description: "Article", ...article },
             "401": unauthorized,
-            "404": { description: "Article not found" },
+            "404": failure("Article not found"),
           },
         },
         patch: {
@@ -122,11 +137,20 @@ export function createOpenApiDocument(origin: URL) {
             content: { "application/json": { schema: z.toJSONSchema(articlePatchSchema) } },
           },
           responses: {
-            "200": { description: "Updated article or visibility summary", ...article },
+            "200": {
+              description: "Updated article, or its summary when only visibility changed",
+              content: {
+                "application/json": {
+                  schema: z.toJSONSchema(
+                    z.object({ article: z.union([articleSchema, articleSummarySchema]) }),
+                  ),
+                },
+              },
+            },
             "401": unauthorized,
-            "404": { description: "Article not found" },
-            "409": { description: "Article changed" },
-            "422": { description: "Invalid article update" },
+            "404": failure("Article not found"),
+            "409": failure("Article changed"),
+            "422": failure("Invalid article update"),
           },
         },
         delete: {
@@ -139,8 +163,32 @@ export function createOpenApiDocument(origin: URL) {
           responses: {
             "204": { description: "Deleted" },
             "401": unauthorized,
-            "409": { description: "Article changed or was not found" },
-            "422": { description: "Invalid article deletion" },
+            "409": failure("Article changed or was not found"),
+            "422": failure("Invalid article deletion"),
+          },
+        },
+      },
+      "/articles/{id}.md": {
+        parameters: [articleId],
+        get: {
+          operationId: "getArticleMarkdown",
+          summary: "Read a public article as Markdown",
+          description: "/llms.txt lists every public article. No credential is needed.",
+          security: [],
+          parameters: [
+            {
+              name: "lang",
+              in: "query",
+              description: "Falls back to Chinese when the translation is missing.",
+              schema: { type: "string", enum: ["zh", "en", "ja"], default: "zh" },
+            },
+          ],
+          responses: {
+            "200": {
+              description: "Article Markdown",
+              content: { "text/markdown": { schema: { type: "string" } } },
+            },
+            "404": { description: "Article not found" },
           },
         },
       },
@@ -161,7 +209,7 @@ export function createOpenApiDocument(origin: URL) {
               },
             },
             "401": unauthorized,
-            "422": { description: "Invalid tag query" },
+            "422": failure("Invalid tag query"),
           },
         },
       },

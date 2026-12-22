@@ -11,6 +11,7 @@ const discoveryLinks = [
   '</.well-known/api-catalog>; rel="api-catalog"',
   '</api/openapi.json>; rel="service-desc"; type="application/vnd.oai.openapi+json"',
   `<${apiDocumentationUrl}>; rel="service-doc"; type="text/html"`,
+  '</.well-known/ai-catalog.json>; rel="ai-catalog"',
   '</llms.txt>; rel="describedby"; type="text/plain"',
 ].join(", ");
 
@@ -48,10 +49,16 @@ async function serve(request: Request, env: CloudflareEnv, ctx: ExecutionContext
   )
     return render(request, url);
   const accept = request.headers.get("accept");
-  if (articleId !== null && accept !== null && accept.includes("text/markdown")) {
+  if (accept !== null && accept.includes("text/markdown")) {
     const markdown = new URL(url);
-    markdown.pathname = `${url.pathname}.md`;
-    return render(new Request(markdown, request), markdown);
+    markdown.pathname = articleId === null ? "/llms.txt" : `${url.pathname}.md`;
+    const response = await render(new Request(markdown, request), markdown);
+    if (articleId === null) {
+      response.headers.set("Content-Type", "text/markdown; charset=utf-8");
+      response.headers.set("Vary", "Accept");
+      response.headers.set("Link", discoveryLinks);
+    }
+    return response;
   }
   const { articles } = await readIndex(env);
   if (
@@ -70,6 +77,7 @@ async function serve(request: Request, env: CloudflareEnv, ctx: ExecutionContext
   if (cached) {
     const hit = new Response(cached.body, cached);
     hit.headers.set("Cache-Control", "private, no-cache");
+    hit.headers.set("Vary", "Accept");
     return hit;
   }
   const response = await render(request, url);
@@ -78,6 +86,7 @@ async function serve(request: Request, env: CloudflareEnv, ctx: ExecutionContext
   stored.headers.set("Cache-Control", "public, max-age=86400");
   ctx.waitUntil(pages.put(key, stored));
   response.headers.set("Cache-Control", "private, no-cache");
+  response.headers.set("Vary", "Accept");
   return response;
 }
 

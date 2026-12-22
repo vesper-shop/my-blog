@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "read-blog",
+      "type": "skill-md",
+      "description": "Find and read articles on blog.kawa.ee as Markdown. Use when asked about a topic, tag or article on this blog.",
+      "url": "/.well-known/agent-skills/read-blog/SKILL.md",
+      "digest": "sha256:17b181f699ceb8c6e55d54a94721567feb480f4a48eb3e0db1b4b6b1f5586889"
+    }
+  ]
+}

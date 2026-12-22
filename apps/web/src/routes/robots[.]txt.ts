@@ -10,6 +10,7 @@ export const Route = createFileRoute("/robots.txt")({
             "User-agent: *",
             "Allow: /",
             "Allow: /api/openapi.json",
+            "Allow: /api/mcp/server-card",
             "Disallow: /api/",
             "Disallow: /articles/new",
             "Content-Signal: search=yes, ai-input=yes",

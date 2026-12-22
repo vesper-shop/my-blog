@@ -1,8 +1,10 @@
 import type { ArticleSummary } from "@my-blog/content";
 import { beforeEach, expect, it, vi } from "vite-plus/test";
 
+import { Route as aiCatalog } from "@/routes/[.]well-known/ai-catalog[.]json";
 import { Route as apiCatalog } from "@/routes/[.]well-known/api-catalog";
 import { Route as protectedResource } from "@/routes/[.]well-known/oauth-protected-resource";
+import { Route as serverCard } from "@/routes/api/mcp_.server-card";
 import { Route as openapi } from "@/routes/api/openapi[.]json";
 import { Route as image } from "@/routes/img.$name";
 import { Route as llms } from "@/routes/llms[.]txt";
@@ -82,14 +84,35 @@ it("crawler documents", async () => {
   });
 });
 
-it.each([sitemap, rss, robots, llms, openapi, apiCatalog, protectedResource])(
-  "read-only discovery",
-  async (route) => {
-    const response = await call(route, "POST", "/");
-    expect(response.status).toBe(405);
-    expect(response.headers.get("allow")).toBe("GET, HEAD");
-  },
-);
+it("MCP discovery", async () => {
+  const catalog = await call(aiCatalog, "GET", "/.well-known/ai-catalog.json");
+  expect(catalog.headers.get("content-type")).toBe("application/ai-catalog+json");
+  expect(await catalog.json()).toMatchObject({
+    entries: [{ url: "https://blog.kawa.ee/api/mcp/server-card" }],
+  });
+  const card = await call(serverCard, "GET", "/api/mcp/server-card");
+  expect(card.headers.get("content-type")).toBe("application/mcp-server-card+json");
+  expect(card.headers.get("access-control-allow-origin")).toBe("*");
+  expect(await card.json()).toMatchObject({
+    remotes: [{ type: "streamable-http", url: "https://blog.kawa.ee/api/mcp" }],
+  });
+});
+
+it.each([
+  sitemap,
+  rss,
+  robots,
+  llms,
+  openapi,
+  aiCatalog,
+  apiCatalog,
+  serverCard,
+  protectedResource,
+])("read-only discovery", async (route) => {
+  const response = await call(route, "POST", "/");
+  expect(response.status).toBe(405);
+  expect(response.headers.get("allow")).toBe("GET, HEAD");
+});
 
 it("stored images", async () => {
   reads.object.mockResolvedValueOnce({
