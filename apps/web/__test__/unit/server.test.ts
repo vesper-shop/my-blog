@@ -15,7 +15,7 @@ vi.mock("cloudflare:workers", () => ({
   env: { CF_VERSION_METADATA: { id: "deployment" } },
 }));
 vi.mock("@tanstack/react-start/server-entry", () => ({ default: { fetch: state.render } }));
-vi.mock("@/articles", () => ({ readIndex: state.readIndex }));
+vi.mock("@/articles/persistence/store", () => ({ readIndex: state.readIndex }));
 
 const row = (id: string, visibility: "public" | "private", updatedAt: string) => ({
   id,

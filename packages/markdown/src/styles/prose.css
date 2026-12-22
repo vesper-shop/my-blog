@@ -38,8 +38,12 @@
   font-size: var(--text-heading);
 }
 
+.markdown-body :is(h4, h5, h6) {
+  color: var(--muted-foreground);
+}
+
 .markdown-body h4 {
-  font-size: 1.05em;
+  font-size: 1em;
 }
 
 .markdown-body h5 {
@@ -47,7 +51,6 @@
 }
 
 .markdown-body h6 {
-  color: var(--muted-foreground);
   font-size: 0.875em;
 }
 

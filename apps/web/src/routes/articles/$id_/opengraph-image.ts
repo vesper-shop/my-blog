@@ -1,4 +1,3 @@
-import { ImageResponse } from "workers-og";
 import { createFileRoute } from "@tanstack/react-router";
 import { env } from "cloudflare:workers";
 
@@ -62,6 +61,7 @@ export async function renderOpenGraphImage({
     day: "numeric",
   }).format(new Date(article.createdAt));
 
+  const { ImageResponse } = await import("workers-og");
   const rendered = new ImageResponse(
     ArticleOpenGraphCard({ base: coverBase, date, title: article.editions.zh.title }),
     {

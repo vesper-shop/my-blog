@@ -1,7 +1,7 @@
 import handler from "@tanstack/react-start/server-entry";
 
-import { readIndex } from "@/articles";
 import { withRequestScope } from "@/request";
+import { readIndex } from "./articles/persistence/store";
 import { resolveInterfaceI18n } from "./i18n/registry";
 import { apiDocumentationUrl } from "./shell/site";
 

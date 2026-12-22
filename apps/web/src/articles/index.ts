@@ -11,4 +11,3 @@ export {
   listPublicArticleSummaries,
   searchArticles,
 } from "./persistence/query";
-export { readIndex } from "./persistence/store";
