@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
-export type PostTextLabels = { showMore: string; showLess: string };
+import type { PostTextLabels } from "../types";
 
 export function PostText({ children, labels }: { children: ReactNode; labels: PostTextLabels }) {
   const id = useId();

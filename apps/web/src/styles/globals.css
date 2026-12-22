@@ -1,6 +1,8 @@
-@import "katex/dist/katex.min.css";
 @import "@my-blog/ui/styles.css";
+@import "@my-blog/markdown/styles.css";
 @import "./layout.css";
+
+@source "../**/*.{ts,tsx}";
 
 @layer components {
   .article-editor {

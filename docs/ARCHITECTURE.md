@@ -1,6 +1,6 @@
 # Architecture
 
-One TanStack Start app runs as one Cloudflare Worker through Void (`voidPlugin()` beside the TanStack Start plugin). Generation/translation run locally. `packages/content` owns schemas and the shared Markdown parser; `packages/ui` owns presentation. Web owns transports, operations and adapters, depending on shared packages.
+One TanStack Start app runs as one Cloudflare Worker through Void (`voidPlugin()` beside the TanStack Start plugin). Generation/translation run locally. `packages/content` owns schemas and the shared Markdown parser; `packages/markdown` compiles and renders articles; `packages/ui` owns base components, icons and tokens. `markdown` depends on `content` and `ui`, which depend on neither each other nor web; packages take bindings as arguments and never import `cloudflare:*`. Web owns transports, operations and adapters, depending on shared packages.
 
 ArticleWriter Durable Objects serialize mutations and rollback; only deletion markers are durable. R2 owns Markdown and the article index (`knowledge/index.json`); KV holds owner sessions and derived caches.
 
@@ -16,6 +16,16 @@ flowchart LR
 ```
 
 Social metadata uses anonymous authorization; images remain no-store. Lists read summaries; links prefetch only on intent. The owner signs in with my-auth (OpenID Connect with PKCE, public client `blog`); the callback accepts only the account whose `sub` equals `OWNER_ID` and stores a session id in KV; sessions memoize per request. Pages/APIs enforce authorization; browsers receive client IDs. Route loaders call server functions; locale and authorization keep pages dynamic. Client loader data stays fresh for a minute; Article data never refreshes in the background, so streamed embeds do not flash. The header follows the rendered route, not the pending location.
+
+`packages/markdown` has three entry points, one per phase:
+
+| Entry        | Runs in                  | Phase                                                                                               |
+| ------------ | ------------------------ | --------------------------------------------------------------------------------------------------- |
+| `./compiler` | Worker, editor preview   | Markdown → `CompiledMarkdown`: a plain HTML tree plus the list of cards still to resolve            |
+| `./embeds`   | Worker, per request      | Card data → card markup; web fetches the data and checks authorization                              |
+| `.`          | Server render and client | `CompiledMarkdown`, resolved cards and interface labels → React; cards stream, diagrams load lazily |
+
+`src/compile/index.ts` lists the stages in order: parse, sanitize, prose dialect, block fences, highlighting. Source HTML ends at the sanitizer; later stages emit trusted markup. Compilation depends only on the Markdown and its two flags, so all interface languages share an artifact.
 
 Public Markdown uses bounded LRU before KV. Concurrent misses share reads, compilation and writes; hits skip parsing, highlighting and KaTeX. Metadata deduplicates per request/principal. Authorization and provider cards remain request-scoped; private articles bypass artifact KV. Card providers declare URLs, parsing and caching; shared transport bounds time, size and redirects. Loaders stream compiled trees and pending provider cards; Mermaid, Vega and Canvas render in browsers. [Database](DATABASE.md) owns retention; [API](API.md) owns credentials.
 

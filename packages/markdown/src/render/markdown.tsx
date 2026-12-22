@@ -12,13 +12,13 @@ import {
 import { jsx, jsxs } from "react/jsx-runtime";
 import { unified } from "unified";
 
-import type { ArtifactElement, CompiledMarkdown } from "./markdown-artifact";
+import type { ArtifactElement, CompiledMarkdown } from "../artifact";
 import { CodeBlock } from "./code-block";
 import { ImageGallery } from "./image-gallery";
 import { MarkdownBody } from "./markdown-body";
 import { PostText } from "./post-text";
-import { renderMarkdownEmbed, type ResolvedEmbed } from "./markdown-embeds";
-import type { StructuredBlockLabels, StructuredBlockProps } from "./structured-block.types";
+import { renderMarkdownEmbed, type ResolvedEmbed } from "../embeds";
+import type { MarkdownLabels, StructuredBlockProps } from "../types";
 import { TweetCard } from "./tweet-card";
 
 declare module "unified" {
@@ -29,7 +29,7 @@ declare module "unified" {
 
 type MarkdownProps = {
   compiled: CompiledMarkdown;
-  labels: StructuredBlockLabels;
+  labels: MarkdownLabels;
   structuredBlock: ComponentType<StructuredBlockProps>;
   embeds?: readonly Promise<ResolvedEmbed>[];
   link?: ComponentType<AnchorHTMLAttributes<HTMLAnchorElement>>;
@@ -72,7 +72,27 @@ function EnrichedEmbed({
   );
 }
 
-export function Markdown({ compiled, labels, structuredBlock, embeds, link }: MarkdownProps) {
+export function Markdown({
+  compiled,
+  labels,
+  structuredBlock: StructuredBlock,
+  embeds,
+  link,
+}: MarkdownProps) {
+  // Kept apart from the tree so that recompiling a draft does not remount its blocks.
+  const blocks = useMemo(
+    () => ({
+      ...(link ? { a: link } : {}),
+      pre: (props: ComponentProps<"pre">) => <CodeBlock {...props} labels={labels} />,
+      "image-gallery": ({ children }: { children: ReactNode }) => (
+        <ImageGallery labels={labels}>{children}</ImageGallery>
+      ),
+      "structured-block": (props: Omit<StructuredBlockProps, "labels">) => (
+        <StructuredBlock {...props} labels={labels} />
+      ),
+    }),
+    [labels, StructuredBlock, link],
+  );
   const result = useMemo(() => {
     const { tree, deferredEmbeds } = compiled;
     return unified()
@@ -81,12 +101,7 @@ export function Markdown({ compiled, labels, structuredBlock, embeds, link }: Ma
         jsx,
         jsxs,
         components: {
-          ...(link ? { a: link } : {}),
-          pre: (props: ComponentProps<"pre">) => <CodeBlock {...props} labels={labels} />,
-          "image-gallery": ({ children }: { children: ReactNode }) => (
-            <ImageGallery labels={labels}>{children}</ImageGallery>
-          ),
-          "structured-block": structuredBlock,
+          ...blocks,
           "deferred-embed": ({ embedIndex }: { embedIndex: number }) => {
             const embed = deferredEmbeds[embedIndex];
             const resolved = embeds?.[embedIndex];
@@ -106,7 +121,7 @@ export function Markdown({ compiled, labels, structuredBlock, embeds, link }: Ma
         },
       })
       .stringify(tree);
-  }, [compiled, labels, structuredBlock, embeds, link]);
+  }, [compiled, blocks, labels, embeds, link]);
 
   return <MarkdownBody>{result}</MarkdownBody>;
 }

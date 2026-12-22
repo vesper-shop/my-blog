@@ -1,8 +1,8 @@
-import type { StructuredBlockLabels } from "@my-blog/ui/structured-block.types";
+import type { MarkdownLabels } from "@my-blog/markdown";
 
 import type { InterfaceMessages } from "@/i18n/registry";
 
-export function markdownLabels(messages: InterfaceMessages["article"]): StructuredBlockLabels {
+export function markdownLabels(messages: InterfaceMessages["article"]): MarkdownLabels {
   return {
     copyCode: messages.copyCode,
     nextImage: messages.nextImage,

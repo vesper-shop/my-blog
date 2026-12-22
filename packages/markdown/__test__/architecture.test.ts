@@ -1,6 +1,6 @@
 import { expect, it } from "vite-plus/test";
 import { parseMarkdownEmbed } from "@my-blog/content";
-import { layoutArchitecture } from "../src/architecture";
+import { layoutArchitecture } from "../src/embeds/architecture";
 
 function layout(source: string, compact = false) {
   const graph = parseMarkdownEmbed("embed:architecture", `flowchart LR\n${source}`);

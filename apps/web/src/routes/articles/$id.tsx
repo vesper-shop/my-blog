@@ -5,8 +5,8 @@ import {
   resolveLocale,
   type ArticleSummary,
 } from "@my-blog/content";
-import { Markdown } from "@my-blog/ui";
-import { compileMarkdown } from "@my-blog/ui/markdown-compiler";
+import { Markdown } from "@my-blog/markdown";
+import { compileMarkdown } from "@my-blog/markdown/compiler";
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { env } from "cloudflare:workers";
@@ -116,7 +116,6 @@ const getArticlePage = createServerFn({ method: "GET" })
         cache: article.visibility === "public" ? env.KNOWLEDGE_CACHE : null,
         enrich: true,
         sourceOffsets: false,
-        labels,
         markdown: document.body,
       }),
       adjacentArticles(env, principal, article.id),

@@ -1,21 +1,28 @@
 import type { MarkdownEmbed } from "@my-blog/content";
 import type { ComponentProps } from "react";
 
-import { Markdown } from "../src/markdown";
-import type { ArtifactElement } from "../src/markdown-artifact";
-import type { ResolvedEmbed } from "../src/markdown-embeds";
-import { compileMarkdown } from "../src/markdown-compiler";
+import { Markdown } from "../src/render/markdown";
+import type { ArtifactElement } from "../src/artifact";
+import type { ResolvedEmbed } from "../src/embeds";
+import { compileMarkdown } from "../src/compile";
+import type { MarkdownLabels } from "../src/types";
 
 export async function renderMarkdown({
   structuredBlock,
   embeds,
-  ...input
-}: Omit<Parameters<typeof compileMarkdown>[0], "enrich" | "sourceOffsets"> & {
+  labels,
+  markdown,
+  cache = null,
+}: {
+  labels: MarkdownLabels;
+  markdown: string;
+  cache?: Parameters<typeof compileMarkdown>[0]["cache"];
   structuredBlock: ComponentProps<typeof Markdown>["structuredBlock"];
   embeds?: (embed: MarkdownEmbed) => Promise<ArtifactElement>;
 }) {
   const compiled = await compileMarkdown({
-    ...input,
+    cache,
+    markdown,
     enrich: embeds !== undefined,
     sourceOffsets: false,
   });
@@ -27,7 +34,7 @@ export async function renderMarkdown({
     <Markdown
       compiled={compiled}
       embeds={cards}
-      labels={input.labels}
+      labels={labels}
       structuredBlock={structuredBlock}
     />
   );

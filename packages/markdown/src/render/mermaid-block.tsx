@@ -1,9 +1,12 @@
 import mermaid from "mermaid";
 import { useCallback, useId } from "react";
 
-import type { MermaidBlockProps } from "./structured-block.types";
+import type { StructuredBlockProps } from "../types";
 
-export function MermaidBlock({ diagram, renderingDiagram, source }: MermaidBlockProps) {
+export function MermaidBlock({
+  labels: { diagram, renderingDiagram },
+  source,
+}: Pick<StructuredBlockProps, "labels" | "source">) {
   const id = `mermaid-${useId().replaceAll(":", "")}`;
   const mount = useCallback(
     (target: HTMLDivElement) => {

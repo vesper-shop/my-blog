@@ -1,15 +1,12 @@
 import { jsonCanvasSchema } from "@my-blog/content";
 import { useId } from "react";
 
-import type { CanvasBlockProps } from "./structured-block.types";
+import type { StructuredBlockProps } from "../types";
 
 export function CanvasBlock({
-  canvas,
-  canvasRelationships,
-  canvasViewport,
+  labels: { canvas, canvasRelationships, canvasViewport, spatialView },
   source,
-  spatialView,
-}: CanvasBlockProps) {
+}: Pick<StructuredBlockProps, "labels" | "source">) {
   const marker = `canvas-arrow-${useId().replaceAll(":", "")}`;
   const parsed = jsonCanvasSchema.parse(JSON.parse(source));
   const nodes = new Map(parsed.nodes.map((node) => [node.id, node]));

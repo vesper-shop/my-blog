@@ -1,21 +1,21 @@
-import type { StructuredBlockProps } from "@my-blog/ui/structured-block.types";
+import type { StructuredBlockProps } from "@my-blog/markdown";
 import { ClientOnly } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { lazy, Suspense, type ReactNode } from "react";
 
 const MermaidBlock = lazy(
   createClientOnlyFn(() =>
-    import("@my-blog/ui/mermaid-block").then((module) => ({ default: module.MermaidBlock })),
+    import("@my-blog/markdown/mermaid-block").then((module) => ({ default: module.MermaidBlock })),
   ),
 );
 const VegaBlock = lazy(
   createClientOnlyFn(() =>
-    import("@my-blog/ui/vega-block").then((module) => ({ default: module.VegaBlock })),
+    import("@my-blog/markdown/vega-block").then((module) => ({ default: module.VegaBlock })),
   ),
 );
 const CanvasBlock = lazy(
   createClientOnlyFn(() =>
-    import("@my-blog/ui/canvas-block").then((module) => ({ default: module.CanvasBlock })),
+    import("@my-blog/markdown/canvas-block").then((module) => ({ default: module.CanvasBlock })),
   ),
 );
 
@@ -27,32 +27,12 @@ function Deferred({ children }: { children: ReactNode }) {
   );
 }
 
-export function StructuredBlock(props: StructuredBlockProps) {
-  if (props.language === "mermaid")
-    return (
-      <Deferred>
-        <MermaidBlock
-          diagram={props.diagram}
-          renderingDiagram={props.renderingDiagram}
-          source={props.source}
-        />
-      </Deferred>
-    );
-  if (props.language === "json-canvas")
-    return (
-      <Deferred>
-        <CanvasBlock
-          canvas={props.canvas}
-          canvasRelationships={props.canvasRelationships}
-          canvasViewport={props.canvasViewport}
-          source={props.source}
-          spatialView={props.spatialView}
-        />
-      </Deferred>
-    );
+export function StructuredBlock({ language, ...props }: StructuredBlockProps) {
+  const Block =
+    language === "mermaid" ? MermaidBlock : language === "json-canvas" ? CanvasBlock : VegaBlock;
   return (
     <Deferred>
-      <VegaBlock chart={props.chart} source={props.source} />
+      <Block {...props} />
     </Deferred>
   );
 }

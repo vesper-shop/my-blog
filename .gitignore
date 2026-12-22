@@ -17,3 +17,4 @@ apps/web/__test__/.auth
 .env.*
 .dev.vars
 .dev.vars.*
+.lighthouseci/

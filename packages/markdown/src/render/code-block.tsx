@@ -1,9 +1,9 @@
 import { useRef, useState, type ComponentProps } from "react";
-import { Copy } from "./icons";
-import { Button } from "./components/button";
-import { toast } from "./components/toast";
+import { Copy } from "@my-blog/ui/icons";
+import { Button } from "@my-blog/ui/components/button";
+import { toast } from "@my-blog/ui/components/toast";
 
-export type CodeCopyLabels = { copyCode: string; codeCopied: string; codeCopyFailed: string };
+import type { CodeCopyLabels } from "../types";
 
 export function CodeBlock({
   labels,

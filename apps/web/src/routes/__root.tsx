@@ -17,7 +17,7 @@ import { ErrorPage } from "@/shell/error";
 import { NotFound } from "@/shell/not-found";
 import { PrimaryNavigation } from "@/shell/primary-navigation";
 import { SiteHeader } from "@/shell/site-header";
-import { siteAuthor, siteDescription, siteName } from "@/shell/site";
+import { siteAuthor, siteDescription, siteName, siteOrigin } from "@/shell/site";
 import { ThemeAction } from "@/theme/components/theme-action";
 import appStyles from "@/styles/globals.css?url";
 
@@ -47,7 +47,7 @@ export const Route = createRootRoute({
         crossOrigin: "anonymous",
       },
       ...interfaceLocales.map((locale) => ({
-        href: localizedPath("/rss.xml", locale.language),
+        href: new URL(localizedPath("/rss.xml", locale.language), siteOrigin).href,
         hrefLang: locale.code,
         rel: "alternate",
         title: `${siteName} RSS (${locale.label})`,

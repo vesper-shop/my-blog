@@ -10,7 +10,7 @@ import {
   type ArticleCard,
   type CardData,
   type ResolvedEmbed,
-} from "@my-blog/ui";
+} from "@my-blog/markdown/embeds";
 
 import { requestCache } from "../request";
 import { fetchTweet } from "./tweet";

@@ -2,7 +2,7 @@ import type { MarkdownEmbed } from "@my-blog/content";
 import type { Tweet } from "react-tweet/api";
 import { siTelegram } from "simple-icons";
 import { layoutArchitecture } from "./architecture";
-import { artifactElementSchema, type ArtifactElement } from "./markdown-artifact";
+import { artifactElementSchema, type ArtifactElement } from "../artifact";
 
 function element(
   tagName: string,

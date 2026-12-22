@@ -50,6 +50,7 @@ export const Route = createFileRoute("/")({
   head: ({ loaderData }) => ({
     meta: [
       { title: siteName },
+      { name: "baidu-site-verification", content: "codeva-im62LMqVuh" },
       { property: "og:title", content: siteName },
       { property: "og:description", content: siteDescription },
       ...(loaderData ? [{ property: "og:url", content: loaderData.canonical }] : []),

@@ -1,18 +1,11 @@
 import { Dialog } from "@base-ui/react/dialog";
 import { Children, isValidElement, useRef, useState, type MouseEvent, type ReactNode } from "react";
 
-import { Button } from "./components/button";
-import { ChevronLeft, ChevronRight, Eye, EyeOff, X } from "./icons";
-import { cn } from "./lib/cn";
+import { Button } from "@my-blog/ui/components/button";
+import { ChevronLeft, ChevronRight, Eye, EyeOff, X } from "@my-blog/ui/icons";
+import { cn } from "@my-blog/ui/lib/cn";
 
-export type ImageGalleryLabels = {
-  closeImage: string;
-  hideImage: string;
-  nextImage: string;
-  openImage: string;
-  previousImage: string;
-  showImage: string;
-};
+import type { ImageGalleryLabels } from "../types";
 
 const stackLimit = 6;
 const gridLimit = 9;

@@ -1,9 +1,12 @@
 import embed from "vega-embed";
 import { useCallback } from "react";
 
-import type { VegaBlockProps } from "./structured-block.types";
+import type { StructuredBlockProps } from "../types";
 
-export function VegaBlock({ chart, source }: VegaBlockProps) {
+export function VegaBlock({
+  labels: { chart },
+  source,
+}: Pick<StructuredBlockProps, "labels" | "source">) {
   const mount = useCallback(
     (target: HTMLDivElement) => {
       function render() {

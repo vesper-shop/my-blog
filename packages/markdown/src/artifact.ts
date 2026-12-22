@@ -1,10 +1,5 @@
-import type { MarkdownEmbed } from "@my-blog/content";
 import { z } from "zod";
 
-export type DeferredEmbed = Extract<
-  MarkdownEmbed,
-  { kind: "link" | "github" | "stock" | "twitter" | "telegram" | "articleList" }
->;
 type ArtifactText = { type: "text"; value: string };
 type ArtifactComment = { type: "comment"; value: string };
 export type ArtifactElement = {
@@ -47,6 +42,16 @@ export const artifactElementSchema: z.ZodType<ArtifactElement> = z.lazy(() =>
 );
 const align = z.enum(["left", "right", "wide", "narrow"]);
 
+export const deferredEmbedSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("github"), repo: z.string(), align }),
+  z.object({ kind: z.literal("stock"), code: z.string(), align }),
+  z.object({ kind: z.literal("link"), url: z.string(), align }),
+  z.object({ kind: z.literal("twitter"), url: z.string(), align }),
+  z.object({ kind: z.literal("telegram"), url: z.string(), align }),
+  z.object({ kind: z.literal("articleList"), urls: z.array(z.string()), align }),
+]);
+export type DeferredEmbed = z.infer<typeof deferredEmbedSchema>;
+
 export const compiledMarkdownSchema: z.ZodType<CompiledMarkdown> = z.object({
   tree: z.object({
     type: z.literal("root"),
@@ -54,14 +59,5 @@ export const compiledMarkdownSchema: z.ZodType<CompiledMarkdown> = z.object({
       z.union([artifactElementSchema, text, comment, z.object({ type: z.literal("doctype") })]),
     ),
   }),
-  deferredEmbeds: z.array(
-    z.discriminatedUnion("kind", [
-      z.object({ kind: z.literal("github"), repo: z.string(), align }),
-      z.object({ kind: z.literal("stock"), code: z.string(), align }),
-      z.object({ kind: z.literal("link"), url: z.string(), align }),
-      z.object({ kind: z.literal("twitter"), url: z.string(), align }),
-      z.object({ kind: z.literal("telegram"), url: z.string(), align }),
-      z.object({ kind: z.literal("articleList"), urls: z.array(z.string()), align }),
-    ]),
-  ),
+  deferredEmbeds: z.array(deferredEmbedSchema),
 });

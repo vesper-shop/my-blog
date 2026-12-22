@@ -1,6 +1,5 @@
-import { Markdown, type CompiledMarkdown } from "@my-blog/ui";
-import { compileMarkdown } from "@my-blog/ui/markdown-compiler";
-import type { StructuredBlockLabels } from "@my-blog/ui/structured-block.types";
+import { Markdown, type CompiledMarkdown, type MarkdownLabels } from "@my-blog/markdown";
+import { compileMarkdown } from "@my-blog/markdown/compiler";
 import { useEffect, useState } from "react";
 
 import { ArticleLink } from "./article-link";
@@ -12,7 +11,7 @@ export function MarkdownPreview({
   failure,
 }: {
   markdown: string;
-  labels: StructuredBlockLabels;
+  labels: MarkdownLabels;
   failure: string;
 }) {
   const [compiled, setCompiled] = useState<CompiledMarkdown | null>(null);
@@ -20,7 +19,7 @@ export function MarkdownPreview({
   useEffect(() => {
     let current = true;
     const timer = setTimeout(() => {
-      compileMarkdown({ labels, markdown, enrich: false, sourceOffsets: true }).then(
+      compileMarkdown({ cache: null, markdown, enrich: false, sourceOffsets: true }).then(
         (result) => {
           if (!current) return;
           setCompiled(result);
@@ -35,7 +34,7 @@ export function MarkdownPreview({
       current = false;
       clearTimeout(timer);
     };
-  }, [labels, markdown]);
+  }, [markdown]);
   return (
     <>
       {failed ? (

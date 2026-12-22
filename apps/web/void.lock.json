@@ -1,16 +1,11 @@
 {
   "version": 1,
   "source": {
-    "name": "my-blog",
+    "name": "my-blog-test",
     "main": "./src/server.ts",
     "workers_dev": false,
     "preview_urls": false,
-    "routes": [
-      {
-        "pattern": "blog.kawa.ee",
-        "custom_domain": true
-      }
-    ],
+    "routes": [],
     "assets": {
       "binding": "ASSETS"
     },
@@ -20,15 +15,15 @@
     "r2_buckets": [
       {
         "binding": "KNOWLEDGE_BUCKET",
-        "bucket_name": "cherry-studio",
-        "remote": true
+        "bucket_name": "my-blog-test",
+        "remote": false
       }
     ],
     "kv_namespaces": [
       {
         "binding": "KNOWLEDGE_CACHE",
-        "id": "dc4f4d89276e40d2a82479cfc7867b5d",
-        "remote": true
+        "id": "00000000000000000000000000000001",
+        "remote": false
       }
     ],
     "durable_objects": {
@@ -60,16 +55,11 @@
     }
   },
   "resolved": {
-    "name": "my-blog",
+    "name": "my-blog-test",
     "main": "./src/server.ts",
     "workers_dev": false,
     "preview_urls": false,
-    "routes": [
-      {
-        "pattern": "blog.kawa.ee",
-        "custom_domain": true
-      }
-    ],
+    "routes": [],
     "assets": {
       "binding": "ASSETS"
     },
@@ -79,15 +69,15 @@
     "r2_buckets": [
       {
         "binding": "KNOWLEDGE_BUCKET",
-        "bucket_name": "cherry-studio",
-        "remote": true
+        "bucket_name": "my-blog-test",
+        "remote": false
       }
     ],
     "kv_namespaces": [
       {
         "binding": "KNOWLEDGE_CACHE",
-        "id": "dc4f4d89276e40d2a82479cfc7867b5d",
-        "remote": true
+        "id": "00000000000000000000000000000001",
+        "remote": false
       }
     ],
     "durable_objects": {
@@ -120,5 +110,5 @@
     "account_id": "fb71c4eceaf623ae1b19b8b37d7a38cf",
     "compatibility_date": "2026-02-24"
   },
-  "text": "{\n  \"name\": \"my-blog\",\n  \"main\": \"./src/server.ts\",\n  \"workers_dev\": false,\n  \"preview_urls\": false,\n  \"routes\": [\n    {\n      \"pattern\": \"blog.kawa.ee\",\n      \"custom_domain\": true\n    }\n  ],\n  \"assets\": {\n    \"binding\": \"ASSETS\"\n  },\n  \"version_metadata\": {\n    \"binding\": \"CF_VERSION_METADATA\"\n  },\n  \"r2_buckets\": [\n    {\n      \"binding\": \"KNOWLEDGE_BUCKET\",\n      \"bucket_name\": \"cherry-studio\",\n      \"remote\": true\n    }\n  ],\n  \"kv_namespaces\": [\n    {\n      \"binding\": \"KNOWLEDGE_CACHE\",\n      \"id\": \"dc4f4d89276e40d2a82479cfc7867b5d\",\n      \"remote\": true\n    }\n  ],\n  \"durable_objects\": {\n    \"bindings\": [\n      {\n        \"name\": \"ARTICLE_WRITER\",\n        \"class_name\": \"ArticleWriter\"\n      }\n    ]\n  },\n  \"exports\": {\n    \"ArticleWriter\": {\n      \"type\": \"durable-object\",\n      \"storage\": \"sqlite\"\n    }\n  },\n  \"observability\": {\n    \"redact_query_string\": true,\n    \"logs\": {\n      \"enabled\": true,\n      \"invocation_logs\": true\n    },\n    \"traces\": {\n      \"enabled\": true\n    },\n    \"issues\": {\n      \"enabled\": true\n    }\n  },\n  \"account_id\": \"fb71c4eceaf623ae1b19b8b37d7a38cf\",\n  \"compatibility_date\": \"2026-02-24\"\n}\n"
+  "text": "{\n  \"name\": \"my-blog-test\",\n  \"main\": \"./src/server.ts\",\n  \"workers_dev\": false,\n  \"preview_urls\": false,\n  \"routes\": [],\n  \"assets\": {\n    \"binding\": \"ASSETS\"\n  },\n  \"version_metadata\": {\n    \"binding\": \"CF_VERSION_METADATA\"\n  },\n  \"r2_buckets\": [\n    {\n      \"binding\": \"KNOWLEDGE_BUCKET\",\n      \"bucket_name\": \"my-blog-test\",\n      \"remote\": false\n    }\n  ],\n  \"kv_namespaces\": [\n    {\n      \"binding\": \"KNOWLEDGE_CACHE\",\n      \"id\": \"00000000000000000000000000000001\",\n      \"remote\": false\n    }\n  ],\n  \"durable_objects\": {\n    \"bindings\": [\n      {\n        \"name\": \"ARTICLE_WRITER\",\n        \"class_name\": \"ArticleWriter\"\n      }\n    ]\n  },\n  \"exports\": {\n    \"ArticleWriter\": {\n      \"type\": \"durable-object\",\n      \"storage\": \"sqlite\"\n    }\n  },\n  \"observability\": {\n    \"redact_query_string\": true,\n    \"logs\": {\n      \"enabled\": true,\n      \"invocation_logs\": true\n    },\n    \"traces\": {\n      \"enabled\": true\n    },\n    \"issues\": {\n      \"enabled\": true\n    }\n  },\n  \"account_id\": \"fb71c4eceaf623ae1b19b8b37d7a38cf\",\n  \"compatibility_date\": \"2026-02-24\"\n}\n"
 }

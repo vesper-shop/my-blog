@@ -1,8 +1,8 @@
 import { renderToReadableStream, renderToStaticMarkup } from "react-dom/server";
 import { afterEach, expect, it, vi } from "vite-plus/test";
 import { renderMarkdown } from "./render";
-import { markdownHighlighter } from "../src/markdown-highlighter";
-import { renderMarkdownEmbed } from "../src/markdown-embeds";
+import { markdownHighlighter } from "../src/compile/highlighter";
+import { renderMarkdownEmbed } from "../src/embeds";
 
 const labels = {
   canvas: "Canvas",
@@ -27,7 +27,7 @@ const labels = {
 const structuredBlock = () => null;
 afterEach(() => vi.restoreAllMocks());
 
-it("shares concurrent compilation, separates source/labels, expires and bounds retained results", async () => {
+it("shares concurrent compilation across labels, separates source, expires and bounds retained results", async () => {
   const highlight = vi.spyOn(await markdownHighlighter, "codeToHast");
   const clock = vi.spyOn(Date, "now").mockReturnValue(100_000);
   const input = { labels, structuredBlock, markdown: "## Cached\n\n```ts\nconst shared = 1;\n```" };
@@ -35,15 +35,16 @@ it("shares concurrent compilation, separates source/labels, expires and bounds r
   expect(renderToStaticMarkup(results[0])).toBe(renderToStaticMarkup(results[1]));
   expect(highlight).toHaveBeenCalledTimes(1);
   await renderMarkdown({ ...input, labels: { ...labels, chart: "图表" } });
+  expect(highlight).toHaveBeenCalledTimes(1);
   await renderMarkdown({ ...input, markdown: input.markdown.replace("1;", "2;") });
-  expect(highlight).toHaveBeenCalledTimes(3);
+  expect(highlight).toHaveBeenCalledTimes(2);
   clock.mockReturnValue(130_001);
   await renderMarkdown(input);
-  expect(highlight).toHaveBeenCalledTimes(4);
+  expect(highlight).toHaveBeenCalledTimes(3);
   for (let index = 0; index < 16; index++)
     await renderMarkdown({ ...input, markdown: `## Evict ${index}` });
   await renderMarkdown(input);
-  expect(highlight).toHaveBeenCalledTimes(5);
+  expect(highlight).toHaveBeenCalledTimes(4);
 });
 
 it("does not retain failed or oversized compilations", async () => {
@@ -133,7 +134,7 @@ it("reuses a serialized KV artifact after memory expiry and keeps dynamic cards 
   expect([...values.values()][0]).not.toContain("Owner title");
 });
 
-it("separates changed translations, labels and enrichment mode", async () => {
+it("separates changed translations and enrichment mode, and reuses one artifact for every label language", async () => {
   const values = new Map<string, string>();
   const cache = {
     get: async (key: string) => values.get(key) ?? null,
@@ -153,8 +154,8 @@ it("separates changed translations, labels and enrichment mode", async () => {
   await renderMarkdown({ ...input, markdown: input.markdown.replace("English", "Japanese") });
   await renderMarkdown({ ...input, labels: { ...labels, diagram: "图表" } });
   await renderMarkdown({ ...input, embeds: async (embed) => renderMarkdownEmbed(embed) });
-  expect(highlight).toHaveBeenCalledTimes(4);
-  expect(values.size).toBe(4);
+  expect(highlight).toHaveBeenCalledTimes(3);
+  expect(values.size).toBe(3);
 });
 
 it("propagates malformed artifacts and KV failures without silently recompiling", async () => {

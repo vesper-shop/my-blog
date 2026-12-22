@@ -15,7 +15,8 @@
     "test:mcp": "pnpm --filter @my-blog/web test:mcp",
     "test:e2e": "pnpm --filter @my-blog/web build:test && playwright test",
     "test:performance": "pnpm --filter @my-blog/web build:test && playwright test --config performance.config.ts",
-    "check": "pnpm --filter @my-blog/web types && vp check"
+    "check": "pnpm --filter @my-blog/web types && vp check",
+    "perf": "lhci autorun"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

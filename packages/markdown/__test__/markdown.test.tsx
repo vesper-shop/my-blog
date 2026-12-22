@@ -1,13 +1,13 @@
 import type { MarkdownEmbed } from "@my-blog/content";
-import { renderMarkdownEmbed } from "../src/markdown-embeds";
+import { renderMarkdownEmbed } from "../src/embeds";
 import { renderToReadableStream, renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { extractHeadings, markdownParser } from "@my-blog/content";
 
-import { CanvasBlock } from "../src/canvas-block";
+import { CanvasBlock } from "../src/render/canvas-block";
 import { renderMarkdown } from "./render";
-import type { StructuredBlockProps } from "../src/structured-block.types";
+import type { StructuredBlockProps } from "../src/types";
 
 const labels = {
   canvas: "JSON Canvas",
@@ -31,9 +31,9 @@ const labels = {
 };
 
 function StructuredBlock(props: StructuredBlockProps) {
-  if (props.language === "mermaid") return <p>{props.renderingDiagram}</p>;
+  if (props.language === "mermaid") return <p>{props.labels.renderingDiagram}</p>;
   if (props.language === "json-canvas") return <CanvasBlock {...props} />;
-  return <p>{props.chart}</p>;
+  return <p>{props.labels.chart}</p>;
 }
 
 describe("Markdown", () => {
