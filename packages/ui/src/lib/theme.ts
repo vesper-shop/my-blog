@@ -7,6 +7,6 @@ export function applyTheme(theme: Theme) {
   root.classList.add("theme-switching");
   root.classList.toggle("dark", theme === "dark");
   root.dataset.theme = theme;
-  root.offsetWidth;
+  root.getBoundingClientRect();
   requestAnimationFrame(() => root.classList.remove("theme-switching"));
 }

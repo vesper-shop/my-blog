@@ -17,8 +17,8 @@
     "@my-blog/content": "workspace:*",
     "@my-blog/markdown": "workspace:*",
     "@my-blog/ui": "workspace:*",
-    "@tanstack/react-router": "1.171.0",
-    "@tanstack/react-start": "1.170.1",
+    "@tanstack/react-router": "1.172.1",
+    "@tanstack/react-start": "1.170.3",
     "hast-util-from-html": "2.1.0",
     "hast-util-select": "7.0.0",
     "hast-util-to-string": "3.0.1",
@@ -34,9 +34,9 @@
     "@tailwindcss/vite": "4.3.5",
     "@types/hast": "3.0.5",
     "@types/textarea-caret": "3.0.4",
-    "@vitejs/plugin-react": "6.3.1",
+    "@vitejs/plugin-react": "6.4.0",
     "tailwindcss": "4.3.5",
-    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0",
-    "void": "1.18.1"
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000",
+    "void": "1.20.0"
   }
 }

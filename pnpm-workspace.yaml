@@ -6,7 +6,7 @@ autoInstallPeers: false
 
 overrides:
   react: "19.3.1"
-  vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
   react-dom: "19.3.1"
 
 allowBuilds:
