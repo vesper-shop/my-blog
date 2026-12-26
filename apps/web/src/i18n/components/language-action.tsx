@@ -39,14 +39,11 @@ export function LanguageAction() {
     >
       <Button
         aria-label={`${current.messages.shell.changeLanguage}: ${next.label}`}
-        size="sm"
+        size="icon-sm"
         type="submit"
         variant="ghost"
       >
         <Languages />
-        <span className="text-[0.6875rem] tracking-wide uppercase">
-          {current.code.split("-")[0]}
-        </span>
       </Button>
     </form>
   );

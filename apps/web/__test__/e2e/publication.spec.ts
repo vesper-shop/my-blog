@@ -170,6 +170,13 @@ test("opens a ?lang link and switches language away from it", async ({ page }) =
   await expect(page.locator("html")).toHaveAttribute("lang", "ja");
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "ja");
+
+  await page.goto("/articles/11111111-1111-4111-8111-111111111111?lang=en");
+  await page.getByRole("button", { name: "Change language: 日本語" }).click();
+  await expect(page).toHaveURL(/\/articles\/11111111-1111-4111-8111-111111111111$/u);
+  await expect(page.locator("html")).toHaveAttribute("lang", "ja");
+  await expect(page.locator("article")).toHaveAttribute("lang", "ja");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("拡張可能な知識の境界");
 });
 
 test("renders the current Japanese translation under a Japanese interface", async ({
@@ -678,18 +685,21 @@ test("keeps navigation compact and copies a clean article link", async ({
   await expect(page.getByRole("link", { name: "新建", exact: true })).toHaveCount(0);
   await page.goto("/articles/11111111-1111-4111-8111-111111111111?from=explore#source");
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.getByRole("button", { name: "复制链接", exact: true }).click();
+  const share = page.getByRole("button", { name: "复制链接", exact: true });
+  await share.click();
+  await expect(share.locator(".lucide-check")).toBeVisible();
   await expect(page.getByText("链接已复制", { exact: true })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
     new URL("/articles/11111111-1111-4111-8111-111111111111", page.url()).href,
   );
+  await expect(share.locator(".lucide-share-2")).toBeVisible();
   await page.evaluate(() => {
     Object.defineProperty(navigator.clipboard, "writeText", {
       configurable: true,
       value: () => Promise.reject(new DOMException("Clipboard denied", "NotAllowedError")),
     });
   });
-  await page.getByRole("button", { name: "复制链接", exact: true }).click();
+  await share.click();
   await expect(page.getByText("复制失败，请重试。", { exact: true })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("copy-failure.png") });
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);

@@ -539,14 +539,6 @@ button,
 .site-actions .primary-navigation-link[aria-current="page"] {
   display: none;
 }
-.site-preferences form button {
-  width: 2.25rem;
-  height: 2.25rem;
-  padding: 0;
-}
-.site-preferences form button > span {
-  display: none;
-}
 
 .site-shell[hidden] {
   display: none;

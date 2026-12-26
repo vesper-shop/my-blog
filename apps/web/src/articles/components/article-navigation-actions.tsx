@@ -1,9 +1,10 @@
 import { useContext, useEffect, useState, type ReactNode } from "react";
 import { ArticleReturnContext } from "./reading-trail";
-import { Share2, Pencil, Undo2 } from "@my-blog/ui/icons";
+import { Check, Pencil, Share2, Undo2 } from "@my-blog/ui/icons";
 
 import { toast } from "@my-blog/ui/components/toast";
 
+import { LanguageAction } from "@/i18n/components/language-action";
 import { IntentLink } from "@/shell/intent-link";
 
 import type { InterfaceMessages } from "@/i18n/registry";
@@ -36,7 +37,7 @@ export function ArticleNavigationActions({
   edit,
   messages,
 }: ArticleNavigationActionsProps) {
-  const [copying, setCopying] = useState(false);
+  const [share, setShare] = useState<"idle" | "copying" | "copied">("idle");
   const [fragment, setFragment] = useState("");
   useEffect(() => {
     const updateFragment = () => setFragment(window.location.hash);
@@ -44,16 +45,21 @@ export function ArticleNavigationActions({
     window.addEventListener("hashchange", updateFragment);
     return () => window.removeEventListener("hashchange", updateFragment);
   }, []);
+  useEffect(() => {
+    if (share !== "copied") return;
+    const timeout = window.setTimeout(() => setShare("idle"), 2000);
+    return () => window.clearTimeout(timeout);
+  }, [share]);
   async function copyLink() {
-    setCopying(true);
+    setShare("copying");
     try {
       await navigator.clipboard.writeText(new URL(articleHref, window.location.origin).href);
+      setShare("copied");
       toast.add({ id: "article-link", title: messages.linkCopied });
     } catch (error) {
+      setShare("idle");
       if (!(error instanceof DOMException) || error.name !== "NotAllowedError") throw error;
       toast.add({ id: "article-link", title: messages.linkCopyFailed });
-    } finally {
-      setCopying(false);
     }
   }
   return (
@@ -63,13 +69,17 @@ export function ArticleNavigationActions({
           type="button"
           className="article-copy"
           aria-label={messages.copyLink}
-
-          disabled={copying}
+          disabled={share === "copying"}
           onClick={() => void copyLink()}
         >
-          <Share2 aria-hidden="true" />
+          {share === "copied" ? (
+            <Check aria-hidden="true" className="text-matcha" />
+          ) : (
+            <Share2 aria-hidden="true" />
+          )}
         </button>
       </div>
+      <LanguageAction />
       {edit.enabled ? (
         <IntentLink
           className="article-edit"
