@@ -197,7 +197,7 @@
 }
 
 .markdown-body :is(.markdown-embed, .markdown-article-list).markdown-embed-narrow,
-.markdown-body :is(.tweet-card, .telegram-card).markdown-embed-wide {
+.markdown-body :is(.tweet-card, .post-card).markdown-embed-wide {
   width: min(100%, 32rem);
   margin-inline: auto;
 }
@@ -232,18 +232,18 @@
   padding: 0;
 }
 
-.markdown-body :is(.tweet-card, .telegram-card) {
+.markdown-body :is(.tweet-card, .post-card) {
   --tweet-body-font-size: 0.9375rem;
   --tweet-body-line-height: 1.6;
   border-radius: var(--radius-xl);
 }
 
-.markdown-body :is(.tweet-card > article, .telegram-card) {
+.markdown-body :is(.tweet-card > article, .post-card) {
   padding: 1rem 1.125rem;
 }
 
 .tweet-card-date,
-.telegram-card small {
+.post-card small {
   font-size: 0.8125rem;
 }
 
@@ -253,7 +253,7 @@
 }
 
 .tweet-card-date a,
-.telegram-card > small a {
+.post-card > small a {
   color: inherit;
   text-decoration: none;
   font-size: var(--tweet-info-font-size);
@@ -261,12 +261,12 @@
 }
 
 .tweet-card-date a:hover,
-.telegram-card > small a:hover {
+.post-card > small a:hover {
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
 }
 
-:is(.tweet-card, .telegram-card) a:focus-visible,
+:is(.tweet-card, .post-card) a:focus-visible,
 .post-text-toggle:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
@@ -279,12 +279,12 @@
   }
 }
 
-.markdown-body .telegram-card {
+.markdown-body .post-card {
   display: grid;
   gap: 0.75rem;
 }
 
-.markdown-body .telegram-card-channel {
+.markdown-body .post-card-source {
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -292,14 +292,14 @@
   text-decoration: none;
 }
 
-.markdown-body .telegram-card-channel img {
+.markdown-body .post-card-source img {
   width: 2.5rem;
   height: 2.5rem;
   margin: 0;
   border-radius: 999px;
 }
 
-.telegram-card-brand {
+.post-card-brand {
   width: 1.5rem;
   height: 1.5rem;
   flex: none;
@@ -307,22 +307,53 @@
   margin-inline-start: auto;
 }
 
-.telegram-card-channel div {
+.post-card-source div {
   display: grid;
   min-width: 0;
 }
 
-.telegram-card small {
+.post-card small {
   color: var(--muted-foreground);
 }
 
-.markdown-body .telegram-card-text {
+.markdown-body .post-card-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  border-radius: var(--radius-lg);
+}
+
+.markdown-body .post-card[data-portrait="true"] {
+  grid-template-columns: 2fr 3fr;
+  gap: 1rem;
+}
+
+.post-card-photo + div p {
+  white-space: pre-line;
+}
+
+.post-card-photo + div {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+}
+
+.markdown-body .post-card-text > :first-child {
+  margin-top: 0;
+}
+
+.markdown-body .post-card-text > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown-body .post-card-text {
   margin: 0;
   font-size: var(--tweet-body-font-size);
   line-height: var(--tweet-body-line-height);
 }
 
-.markdown-body .telegram-card-photos {
+.markdown-body .post-card-photos {
   display: grid;
   overflow: hidden;
   gap: 2px;
@@ -330,11 +361,11 @@
   grid-template-columns: repeat(2, 1fr);
 }
 
-.markdown-body .telegram-card-photos[data-count="1"] {
+.markdown-body .post-card-photos[data-count="1"] {
   grid-template-columns: 1fr;
 }
 
-.markdown-body .telegram-card-photos img {
+.markdown-body .post-card-photos img {
   width: 100%;
   height: 100%;
   max-height: 22rem;

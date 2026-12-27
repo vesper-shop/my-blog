@@ -21,7 +21,7 @@ export default defineConfig({
     {
       name: "desktop-light",
       dependencies: ["fixtures"],
-      testMatch: /(?:publication|dialect|document-embeds)\.spec\.ts/u,
+      testMatch: /(?:publication|dialect|document-embeds|images)\.spec\.ts/u,
       use: {
         extraHTTPHeaders: { "cf-connecting-ip": "192.0.2.1" },
         colorScheme: "light",
@@ -31,7 +31,7 @@ export default defineConfig({
     {
       name: "desktop-dark",
       dependencies: ["fixtures"],
-      testMatch: /(?:publication|dialect|document-embeds)\.spec\.ts/u,
+      testMatch: /(?:publication|dialect|document-embeds|images)\.spec\.ts/u,
       use: {
         extraHTTPHeaders: { "cf-connecting-ip": "192.0.2.2" },
         colorScheme: "dark",
@@ -41,7 +41,7 @@ export default defineConfig({
     {
       name: "phone-light",
       dependencies: ["fixtures"],
-      testMatch: /(?:publication|dialect|document-embeds)\.spec\.ts/u,
+      testMatch: /(?:publication|dialect|document-embeds|images)\.spec\.ts/u,
       use: {
         extraHTTPHeaders: { "cf-connecting-ip": "192.0.2.3" },
         colorScheme: "light",
@@ -51,7 +51,7 @@ export default defineConfig({
     {
       name: "phone-dark-reduced-motion",
       dependencies: ["fixtures"],
-      testMatch: /(?:publication|dialect|document-embeds)\.spec\.ts/u,
+      testMatch: /(?:publication|dialect|document-embeds|images)\.spec\.ts/u,
       use: {
         extraHTTPHeaders: { "cf-connecting-ip": "192.0.2.4" },
         colorScheme: "dark",

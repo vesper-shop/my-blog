@@ -2,6 +2,8 @@ import type { Element, Root, RootContent } from "hast";
 import type { Plugin } from "unified";
 import { SKIP, visit } from "unist-util-visit";
 
+import { momentAddress } from "../moment";
+
 function standaloneImages(node: RootContent) {
   if (node.type !== "element" || node.tagName !== "p") return null;
   const images: Element[] = [];
@@ -68,12 +70,14 @@ function groupImages<Node extends RootContent>(nodes: Node[]) {
 
 export const markdownImages: Plugin<[], Root> = () => (tree: Root) => {
   visit(tree, "element", (node) => {
-    if (node.tagName === "img")
-      Object.assign(node.properties, {
-        loading: "lazy",
-        decoding: "async",
-        referrerPolicy: "no-referrer",
-      });
+    if (node.tagName !== "img") return;
+    Object.assign(node.properties, {
+      loading: "lazy",
+      decoding: "async",
+      referrerPolicy: "no-referrer",
+    });
+    const address = momentAddress(String(node.properties.src));
+    if (address !== null) node.properties.src = `${address}/thumb`;
   });
   tree.children = groupImages(tree.children);
   visit(tree, "element", (node) => {

@@ -62,6 +62,7 @@ export const en = {
     showMore: "Show more",
     showLess: "Show less",
     hideImage: "Hide image",
+    imageDetails: "Image details",
     codeCopied: "Code copied",
     codeCopyFailed: "Could not copy the code. Try again.",
     renderingDiagram: "Rendering diagram…",

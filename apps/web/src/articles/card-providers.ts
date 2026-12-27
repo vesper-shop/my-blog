@@ -1,10 +1,16 @@
 import { sha256Hex } from "@my-blog/content";
 import type { ElementContent } from "hast";
 import { fromHtml } from "hast-util-from-html";
+import { sanitize } from "hast-util-sanitize";
 import { select, selectAll } from "hast-util-select";
 import { toString } from "hast-util-to-string";
 import { z } from "zod";
-import type { CardData, TelegramText } from "@my-blog/markdown/embeds";
+import {
+  artifactElementSchema,
+  momentPhotoSchema,
+  type CardData,
+  type TelegramText,
+} from "@my-blog/markdown/embeds";
 
 const repository = z.object({
   description: z.string().nullable(),
@@ -181,6 +187,25 @@ function parseTelegram(html: string): Extract<CardData, { kind: "telegram" }> {
   };
 }
 
+const memoCard = z.object({
+  content: artifactElementSchema,
+  date: z.iso.datetime({ offset: true }),
+});
+
+function parseMemo(html: string, page: URL): z.infer<typeof memoCard> {
+  const tree = fromHtml(html);
+  const content = select("article .md-content", tree);
+  const time = select("article time", tree);
+  if (!content || !time) throw new ProviderError("Memo is missing");
+  for (const { properties } of selectAll("[href], [src]", content))
+    for (const name of ["href", "src"]) {
+      const value = String(properties[name]);
+      if (properties[name] && URL.canParse(value, page))
+        properties[name] = new URL(value, page).href;
+    }
+  return memoCard.parse({ content: sanitize(content), date: time.properties.dateTime });
+}
+
 function stockCard(data: unknown, id: string): CardData {
   const item = chart.parse(data).chart.result[0];
   const quote = item?.indicators.quote[0];
@@ -264,6 +289,28 @@ export const cardProviders = {
     unavailable: "Telegram post is unavailable. Open Telegram to read the post.",
     parse: parseTelegram,
     render: (data) => telegramCard.parse(data),
+  },
+  memos: {
+    cacheKey: (url) => url,
+    address: (url) => url,
+    accept: "text/html",
+    redirects: false,
+    contentTypes: ["text/html"],
+    ttl: 3600,
+    unavailable: "This memo is unavailable. Open My Memos to read it.",
+    parse: parseMemo,
+    render: (data) => ({ kind: "memos", ...memoCard.parse(data) }),
+  },
+  moment: {
+    cacheKey: (url) => url,
+    address: (url) => url.replace("/?photo=", "/api/photos/"),
+    accept: "application/json",
+    redirects: false,
+    contentTypes: ["application/json"],
+    ttl: 3600,
+    unavailable: "This photo is unavailable. Open My Moment to view it.",
+    parse: (text) => momentPhotoSchema.parse(JSON.parse(text)),
+    render: (data) => ({ kind: "moment", ...momentPhotoSchema.parse(data) }),
   },
 } satisfies Record<string, CardProvider>;
 

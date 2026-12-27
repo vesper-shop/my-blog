@@ -16,6 +16,7 @@ export function MarkdownPreview({
 }) {
   const [compiled, setCompiled] = useState<CompiledMarkdown | null>(null);
   const [failed, setFailed] = useState(false);
+  const [photo, setPhoto] = useState<string | null>(null);
   useEffect(() => {
     let current = true;
     const timer = setTimeout(() => {
@@ -48,6 +49,8 @@ export function MarkdownPreview({
           labels={labels}
           link={ArticleLink}
           structuredBlock={StructuredBlock}
+          photo={photo}
+          onPhotoChange={setPhoto}
         />
       ) : null}
     </>

@@ -48,6 +48,8 @@ export const deferredEmbedSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("link"), url: z.string(), align }),
   z.object({ kind: z.literal("twitter"), url: z.string(), align }),
   z.object({ kind: z.literal("telegram"), url: z.string(), align }),
+  z.object({ kind: z.literal("memos"), url: z.string(), align }),
+  z.object({ kind: z.literal("moment"), url: z.string(), align }),
   z.object({ kind: z.literal("articleList"), urls: z.array(z.string()), align }),
 ]);
 export type DeferredEmbed = z.infer<typeof deferredEmbedSchema>;

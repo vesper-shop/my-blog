@@ -62,6 +62,7 @@ export const ja = {
     showMore: "もっと見る",
     showLess: "折りたたむ",
     hideImage: "画像を隠す",
+    imageDetails: "画像の詳細",
     codeCopied: "コードをコピーしました",
     codeCopyFailed: "コードをコピーできませんでした。もう一度お試しください。",
     renderingDiagram: "図を描画しています…",

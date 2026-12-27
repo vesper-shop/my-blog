@@ -13,6 +13,8 @@ export type MarkdownEmbed = { align: Alignment } & (
   | { kind: "link"; url: string }
   | { kind: "twitter"; url: string }
   | { kind: "telegram"; url: string }
+  | { kind: "memos"; url: string }
+  | { kind: "moment"; url: string }
   | { kind: "articleList"; urls: string[] }
   | {
       kind: "annotation";
@@ -158,6 +160,8 @@ export function parseMarkdownEmbed(language: string, source: string): MarkdownEm
       "embed:github",
       "embed:twitter",
       "embed:telegram",
+      "embed:memos",
+      "embed:moment",
       "embed:stock",
       "embed:link",
       "embed:article",
@@ -330,6 +334,8 @@ export function parseMarkdownEmbed(language: string, source: string): MarkdownEm
     "embed:link": ["url", "align"],
     "embed:twitter": ["url", "align"],
     "embed:telegram": ["url", "align"],
+    "embed:memos": ["url", "align"],
+    "embed:moment": ["url", "align"],
     "embed:github": ["repo", "align"],
     "embed:stock": ["code", "align"],
     "embed:media": ["type", "src", "poster", "title", "caption", "align"],
@@ -421,6 +427,22 @@ export function parseMarkdownEmbed(language: string, source: string): MarkdownEm
       align,
       url: `https://t.me/${match[1]?.toLowerCase()}/${match[2]}`,
     };
+  }
+  if (kind === "embed:memos") {
+    const match = /^https:\/\/memos\.(?:kawa\.ee|you-find\.me)\/memo\/([\w-]{1,64})$/u.exec(
+      String(fields.get("url")),
+    );
+    if (!match)
+      throw new MarkdownEmbedError("Memos embeds require url: https://memos.kawa.ee/memo/id");
+    return { kind: "memos", align, url: `https://memos.kawa.ee/memo/${match[1]}` };
+  }
+  if (kind === "embed:moment") {
+    const match = /^https:\/\/moment\.(?:kawa\.ee|you-find\.me)\/\?photo=([\w-]{1,64})$/u.exec(
+      String(fields.get("url")),
+    );
+    if (!match)
+      throw new MarkdownEmbedError("Moment embeds require url: https://moment.kawa.ee/?photo=id");
+    return { kind: "moment", align, url: `https://moment.kawa.ee/?photo=${match[1]}` };
   }
   if (kind === "embed:link") {
     const value = fields.get("url");

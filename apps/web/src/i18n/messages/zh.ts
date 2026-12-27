@@ -62,6 +62,7 @@ export const zh = {
     showMore: "展开",
     showLess: "收起",
     hideImage: "隐藏图片",
+    imageDetails: "图片信息",
     codeCopied: "代码已复制",
     codeCopyFailed: "无法复制代码，请重试。",
     renderingDiagram: "正在渲染图表…",

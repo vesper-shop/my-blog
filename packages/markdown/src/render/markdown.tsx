@@ -15,6 +15,7 @@ import { unified } from "unified";
 import type { ArtifactElement, CompiledMarkdown } from "../artifact";
 import { CodeBlock } from "./code-block";
 import { ImageGallery } from "./image-gallery";
+import { articleImages, ImageViewer } from "./image-viewer";
 import { MarkdownBody } from "./markdown-body";
 import { PostText } from "./post-text";
 import { renderMarkdownEmbed, type ResolvedEmbed } from "../embeds";
@@ -33,6 +34,8 @@ type MarkdownProps = {
   structuredBlock: ComponentType<StructuredBlockProps>;
   embeds?: readonly Promise<ResolvedEmbed>[];
   link?: ComponentType<AnchorHTMLAttributes<HTMLAnchorElement>>;
+  photo: string | null;
+  onPhotoChange: (photo: string | null) => void;
 };
 
 function embedNode(
@@ -78,6 +81,8 @@ export function Markdown({
   structuredBlock: StructuredBlock,
   embeds,
   link,
+  photo,
+  onPhotoChange,
 }: MarkdownProps) {
   // Kept apart from the tree so that recompiling a draft does not remount its blocks.
   const blocks = useMemo(
@@ -123,5 +128,11 @@ export function Markdown({
       .stringify(tree);
   }, [compiled, blocks, labels, embeds, link]);
 
-  return <MarkdownBody>{result}</MarkdownBody>;
+  const images = useMemo(() => articleImages(compiled.tree), [compiled]);
+
+  return (
+    <ImageViewer images={images} labels={labels} photo={photo} onPhotoChange={onPhotoChange}>
+      <MarkdownBody>{result}</MarkdownBody>
+    </ImageViewer>
+  );
 }

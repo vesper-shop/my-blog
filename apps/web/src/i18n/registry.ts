@@ -67,6 +67,7 @@ export type InterfaceMessages = {
     showMore: string;
     showLess: string;
     hideImage: string;
+    imageDetails: string;
     codeCopied: string;
     codeCopyFailed: string;
     edit: string;

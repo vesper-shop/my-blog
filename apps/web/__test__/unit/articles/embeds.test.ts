@@ -631,3 +631,61 @@ it("renders public Telegram channel posts from the embed page", async () => {
   );
   expect(missing).toContain("Telegram post is unavailable");
 });
+
+it("memo with its text, links and date", async () => {
+  const fetcher = vi.fn(
+    async () =>
+      new Response(
+        `<html><body><article><time datetime="2026-05-12T00:49:41.735Z">2026-05-12</time>
+        <div class="md-content mt-3"><p>你好 <a href="/memo/2">next</a> <a href="javascript:alert(1)">bad</a></p>
+        <img src="/api/photo.jpg" onerror="alert(1)"></div></article></body></html>`,
+        { headers: { "content-type": "text/html" } },
+      ),
+  );
+  vi.stubGlobal("fetch", fetcher);
+  const card = JSON.stringify(
+    await readEmbed({ kind: "memos", url: "https://memos.kawa.ee/memo/1", align: "wide" }),
+  );
+  expect(card).toContain("你好 ");
+  expect(card).toContain("https://memos.kawa.ee/memo/2");
+  expect(card).toContain("https://memos.kawa.ee/api/photo.jpg");
+  expect(card).toContain("2026-05-12T00:49:41.735Z");
+  expect(card).not.toMatch(/javascript:|onerror|md-content/iu);
+});
+
+it("photo with its title, story, place, time and camera", async () => {
+  const fetcher = vi.fn(async () =>
+    Response.json({
+      photo: {
+        title: "桥",
+        description: "清晨的桥",
+        width: 3000,
+        height: 4000,
+        geo: null,
+        thumbnailUrl: "/api/photos/bridge/thumb?v=1",
+      },
+      facts: {
+        place: "Bath",
+        position: null,
+        time: "June 17, 2026 at 10:20:00 AM",
+        zone: null,
+        camera: null,
+        lens: null,
+        settings: [],
+        frame: "12.0 MP · 3:4",
+      },
+    }),
+  );
+  vi.stubGlobal("fetch", fetcher);
+  const card = JSON.stringify(
+    await readEmbed({ kind: "moment", url: "https://moment.kawa.ee/?photo=bridge", align: "wide" }),
+  );
+  expect(fetcher).toHaveBeenCalledWith(
+    "https://moment.kawa.ee/api/photos/bridge",
+    expect.anything(),
+  );
+  expect(card).toContain("https://moment.kawa.ee/api/photos/bridge/thumb?v=1");
+  expect(card).toContain('"dataPortrait":true');
+  for (const text of ["桥", "清晨的桥", "Bath · June 17, 2026 at 10:20:00 AM"])
+    expect(card).toContain(`"value":"${text}"`);
+});

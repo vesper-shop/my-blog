@@ -6,6 +6,8 @@ import { describe, expect, it, vi } from "vite-plus/test";
 import { extractHeadings, markdownParser } from "@my-blog/content";
 
 import { CanvasBlock } from "../src/render/canvas-block";
+import { compileMarkdown } from "../src/compile";
+import { articleImages } from "../src/render/image-viewer";
 import { renderMarkdown } from "./render";
 import type { StructuredBlockProps } from "../src/types";
 
@@ -22,6 +24,10 @@ const labels = {
   closeImage: "Close image",
   showImage: "Show image",
   hideImage: "Hide image",
+  imageDetails: "Image details",
+  copyLink: "Copy link",
+  linkCopied: "Link copied",
+  linkCopyFailed: "Could not copy the link",
   showMore: "Show more",
   showLess: "Show less",
   codeCopied: "Code copied",
@@ -83,6 +89,42 @@ describe("Markdown", () => {
     expect(grid).toContain('<div class="image-gallery" data-layout="grid">');
     expect(grid.match(/class="image-gallery-cell"/gu)).toHaveLength(9);
     expect(grid).toContain("<span>+2</span>");
+  });
+
+  it("one number per image for the article viewer", async () => {
+    const { tree } = await compileMarkdown({
+      cache: null,
+      enrich: false,
+      sourceOffsets: false,
+      markdown:
+        '![Lake](https://example.com/a.jpg "Morning lake")\n\nText ![inline](https://example.com/i.jpg) stays.\n\n> ![Two|blur](https://example.com/b.jpg)\n\n![Again](https://example.com/a.jpg)\n![](https://moment.you-find.me/api/photos/bridge/original)',
+    });
+    expect(articleImages(tree)).toEqual([
+      {
+        photo: "1",
+        src: "https://example.com/a.jpg",
+        address: null,
+        alt: "Lake",
+        caption: "Morning lake",
+        blurred: false,
+      },
+      {
+        photo: "2",
+        src: "https://example.com/b.jpg",
+        address: null,
+        alt: "Two",
+        caption: "Two",
+        blurred: true,
+      },
+      {
+        photo: "3",
+        src: "https://moment.kawa.ee/api/photos/bridge/thumb",
+        address: "https://moment.kawa.ee/api/photos/bridge",
+        alt: "",
+        caption: "",
+        blurred: false,
+      },
+    ]);
   });
 
   it("folds details blocks and keeps other raw HTML out", async () => {

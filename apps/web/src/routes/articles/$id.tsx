@@ -7,7 +7,7 @@ import {
 } from "@my-blog/content";
 import { Markdown } from "@my-blog/markdown";
 import { compileMarkdown } from "@my-blog/markdown/compiler";
-import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
+import { createFileRoute, notFound, redirect, useRouter } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { env } from "cloudflare:workers";
 import { z } from "zod";
@@ -48,6 +48,10 @@ const articleSearchSchema = z.object({
   edit: z.string().optional(),
   from: z.string().optional(),
   locale: z.string().optional(),
+});
+
+const articlePageSearchSchema = articleSearchSchema.extend({
+  photo: z.string().nullable().default(null),
 });
 
 const socialImageUrl = (id: string, contentHash: string) =>
@@ -192,8 +196,8 @@ const getArticlePage = createServerFn({ method: "GET" })
   });
 
 export const Route = createFileRoute("/articles/$id")({
-  validateSearch: articleSearchSchema,
-  loaderDeps: ({ search }) => search,
+  validateSearch: articlePageSearchSchema,
+  loaderDeps: ({ search: { edit, from, locale } }) => ({ edit, from, locale }),
   staleTime: Infinity,
   preloadStaleTime: Infinity,
   loader: async ({ params, deps }) => {
@@ -251,6 +255,9 @@ export const Route = createFileRoute("/articles/$id")({
 
 function ArticlePage() {
   const { metadata, page } = Route.useLoaderData();
+  const { photo } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const { history } = useRouter();
   const i18n = useInterfaceI18n();
   const tags = metadata?.tags.map((tag) => <meta content={tag} key={tag} property="article:tag" />);
   if ("editor" in page) {
@@ -308,6 +315,16 @@ function ArticlePage() {
           link={ArticleLink}
           labels={page.labels}
           structuredBlock={StructuredBlock}
+          photo={photo}
+          onPhotoChange={(next) => {
+            if (next === null && history.canGoBack()) history.back();
+            else
+              void navigate({
+                search: (search) => ({ ...search, photo: next }),
+                replace: photo !== null,
+                resetScroll: false,
+              });
+          }}
         />
         <ArticleAddress id={page.id} />
         <ArticlePager messages={i18n.messages.article} next={page.next} previous={page.previous} />

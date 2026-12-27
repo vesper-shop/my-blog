@@ -1,8 +1,21 @@
 export type CodeCopyLabels = { copyCode: string; codeCopied: string; codeCopyFailed: string };
 
+export type ArticleImage = {
+  photo: string;
+  src: string;
+  address: string | null;
+  alt: string;
+  caption: string;
+  blurred: boolean;
+};
+
 export type ImageGalleryLabels = {
   closeImage: string;
+  copyLink: string;
   hideImage: string;
+  imageDetails: string;
+  linkCopied: string;
+  linkCopyFailed: string;
   nextImage: string;
   openImage: string;
   previousImage: string;

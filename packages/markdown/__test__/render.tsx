@@ -36,6 +36,8 @@ export async function renderMarkdown({
       embeds={cards}
       labels={labels}
       structuredBlock={structuredBlock}
+      photo={null}
+      onPhotoChange={() => {}}
     />
   );
 }

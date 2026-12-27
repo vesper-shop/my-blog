@@ -168,6 +168,28 @@ it("parses only explicit article fences as URL lists", () => {
     expect(() => parseMarkdownEmbed("embed:article", invalid)).toThrow();
 });
 
+it("memo and photo addresses", () => {
+  for (const host of ["kawa.ee", "you-find.me"]) {
+    expect(parseMarkdownEmbed("embed:memos", `url: https://memos.${host}/memo/a-1`)).toEqual({
+      kind: "memos",
+      url: "https://memos.kawa.ee/memo/a-1",
+      align: "wide",
+    });
+    expect(parseMarkdownEmbed("embed:moment", `url: https://moment.${host}/?photo=b-2`)).toEqual({
+      kind: "moment",
+      url: "https://moment.kawa.ee/?photo=b-2",
+      align: "wide",
+    });
+  }
+  for (const [kind, url] of [
+    ["memos", "https://memos.kawa.ee/memo/a-1/edit"],
+    ["memos", "https://memos.kawa.ee.example/memo/a-1"],
+    ["moment", "https://moment.kawa.ee/atlas"],
+    ["moment", "https://moment.kawa.ee/?photo=b&photo=c"],
+  ])
+    expect(() => parseMarkdownEmbed(`embed:${kind}`, `url: ${url}`)).toThrow("require url");
+});
+
 it.each(["left", "right", "wide", "narrow"])(
   "supports %s across card and media syntax",
   (align) => {

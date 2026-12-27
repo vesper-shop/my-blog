@@ -156,8 +156,11 @@ export async function readEmbed(embed: MarkdownEmbed): Promise<ResolvedEmbed> {
         await readCard("telegram", new URL(embed.url).pathname.slice(1)),
       ),
     };
-  if (embed.kind === "link")
-    return { kind: "card", card: renderMarkdownEmbed(embed, await readCard("link", embed.url)) };
+  if (embed.kind === "link" || embed.kind === "memos" || embed.kind === "moment")
+    return {
+      kind: "card",
+      card: renderMarkdownEmbed(embed, await readCard(embed.kind, embed.url)),
+    };
   if (embed.kind === "github")
     return { kind: "card", card: renderMarkdownEmbed(embed, await readCard("github", embed.repo)) };
   if (embed.kind === "stock")

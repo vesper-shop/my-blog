@@ -3,6 +3,10 @@ import type { Tweet } from "react-tweet/api";
 import { siTelegram } from "simple-icons";
 import { layoutArchitecture } from "./architecture";
 import { artifactElementSchema, type ArtifactElement } from "../artifact";
+import { momentOrigin, type MomentPhoto } from "../moment";
+
+export { artifactElementSchema } from "../artifact";
+export { momentOrigin, momentPhotoSchema } from "../moment";
 
 function element(
   tagName: string,
@@ -52,6 +56,8 @@ export type CardData =
       date: string;
       views: string | null;
     }
+  | { kind: "memos"; content: ArtifactElement; date: string }
+  | ({ kind: "moment" } & MomentPhoto)
   | { kind: "error"; message: string };
 
 export const postDateFormat = new Intl.DateTimeFormat("en-US", {
@@ -63,6 +69,8 @@ export const postDateFormat = new Intl.DateTimeFormat("en-US", {
   year: "numeric",
   timeZone: "UTC",
 });
+
+const postHandle = (url: string) => `@${new URL(url).pathname.split("/")[1]}`;
 
 export function renderMarkdownEmbed(embed: MarkdownEmbed, data?: CardData): ArtifactElement {
   const properties = {
@@ -154,7 +162,7 @@ export function renderMarkdownEmbed(embed: MarkdownEmbed, data?: CardData): Arti
     );
   }
   if (embed.kind === "telegram" && data?.kind === "telegram") {
-    const handle = new URL(embed.url).pathname.split("/")[1];
+    const handle = postHandle(embed.url);
     const date = new Date(data.date);
     return element(
       "aside",
@@ -174,20 +182,20 @@ export function renderMarkdownEmbed(embed: MarkdownEmbed, data?: CardData): Arti
                 ]),
             element("div", [
               element("strong", [{ type: "text", value: data.channel }]),
-              element("small", [{ type: "text", value: `@${handle}` }]),
+              element("small", [{ type: "text", value: handle }]),
             ]),
             element("svg", [element("path", [], { d: siTelegram.path })], {
               viewBox: "0 0 24 24",
               ariaHidden: "true",
               fill: `#${siTelegram.hex}`,
-              className: ["telegram-card-brand"],
+              className: ["post-card-brand"],
             }),
           ],
           {
-            href: `https://t.me/${handle}`,
+            href: `https://t.me/${handle.slice(1)}`,
             target: "_blank",
             rel: ["noopener", "noreferrer"],
-            className: ["telegram-card-channel"],
+            className: ["post-card-source"],
           },
         ),
         ...(data.text.length
@@ -205,7 +213,7 @@ export function renderMarkdownEmbed(embed: MarkdownEmbed, data?: CardData): Arti
                         })
                       : { type: "text" as const, value: part.value },
                 ),
-                { className: ["telegram-card-text"], dir: "auto" },
+                { className: ["post-card-text"], dir: "auto" },
               ),
             ].map((text) => element("post-text", [text]))
           : []),
@@ -225,7 +233,7 @@ export function renderMarkdownEmbed(embed: MarkdownEmbed, data?: CardData): Arti
                   href: embed.url,
                   target: "_blank",
                   rel: ["noopener", "noreferrer"],
-                  className: ["telegram-card-photos"],
+                  className: ["post-card-photos"],
                   dataCount: Math.min(data.photos.length, 2),
                 },
               ),
@@ -246,11 +254,112 @@ export function renderMarkdownEmbed(embed: MarkdownEmbed, data?: CardData): Arti
             : [{ type: "text" as const, value: ` · ${data.views} views` }]),
         ]),
       ],
-      { className: [...properties.className, "telegram-card"] },
+      { className: [...properties.className, "post-card"] },
     );
   }
-  if (embed.kind === "twitter" || embed.kind === "telegram") {
-    const handle = new URL(embed.url).pathname.split("/")[1];
+  if (embed.kind === "memos" && data?.kind === "memos") {
+    const date = new Date(data.date);
+    return element(
+      "aside",
+      [
+        element(
+          "a",
+          [
+            element("img", [], {
+              src: "https://memos.kawa.ee/apple-touch-icon.png",
+              alt: "",
+              loading: "lazy",
+              referrerPolicy: "no-referrer",
+            }),
+            element("div", [
+              element("strong", [{ type: "text", value: "My Memos" }]),
+              element("small", [{ type: "text", value: "memos.kawa.ee" }]),
+            ]),
+          ],
+          {
+            href: "https://memos.kawa.ee/",
+            target: "_blank",
+            rel: ["noopener"],
+            className: ["post-card-source"],
+          },
+        ),
+        element("post-text", [
+          element("div", data.content.children, { className: ["post-card-text"], dir: "auto" }),
+        ]),
+        element("small", [
+          element(
+            "a",
+            [
+              element("time", [{ type: "text", value: postDateFormat.format(date) }], {
+                dateTime: date.toISOString(),
+              }),
+            ],
+            { href: embed.url, target: "_blank", rel: ["noopener"] },
+          ),
+        ]),
+      ],
+      { className: [...properties.className, "post-card"] },
+    );
+  }
+  if (embed.kind === "moment" && data?.kind === "moment") {
+    const { photo, facts } = data;
+    return element(
+      "aside",
+      [
+        element(
+          "a",
+          [
+            element("img", [], {
+              src: `${momentOrigin}${photo.thumbnailUrl}`,
+              alt: photo.title,
+              width: photo.width,
+              height: photo.height,
+              loading: "lazy",
+              referrerPolicy: "no-referrer",
+            }),
+          ],
+          { href: embed.url, target: "_blank", rel: ["noopener"], className: ["post-card-photo"] },
+        ),
+        element("div", [
+          element("strong", [{ type: "text", value: photo.title }]),
+          ...(photo.description === null
+            ? []
+            : [
+                element("post-text", [
+                  element("p", [{ type: "text", value: photo.description }], {
+                    className: ["post-card-text"],
+                    dir: "auto",
+                  }),
+                ]),
+              ]),
+          element("small", [
+            {
+              type: "text",
+              value: [facts.place, facts.time, facts.camera]
+                .filter((fact) => fact !== null)
+                .join(" · "),
+            },
+          ]),
+        ]),
+      ],
+      {
+        className: [...properties.className, "post-card"],
+        dataPortrait: photo.height > photo.width,
+      },
+    );
+  }
+  if (
+    embed.kind === "twitter" ||
+    embed.kind === "telegram" ||
+    embed.kind === "memos" ||
+    embed.kind === "moment"
+  ) {
+    const { site, title } = {
+      twitter: { site: "X / Twitter", title: postHandle(embed.url) },
+      telegram: { site: "Telegram", title: postHandle(embed.url) },
+      memos: { site: "My Memos", title: "Memo" },
+      moment: { site: "My Moment", title: "Photo" },
+    }[embed.kind];
     return element(
       "aside",
       [
@@ -258,10 +367,8 @@ export function renderMarkdownEmbed(embed: MarkdownEmbed, data?: CardData): Arti
           "a",
           [
             element("div", [
-              element("small", [
-                { type: "text", value: embed.kind === "twitter" ? "X / Twitter" : "Telegram" },
-              ]),
-              element("strong", [{ type: "text", value: `@${handle}` }]),
+              element("small", [{ type: "text", value: site }]),
+              element("strong", [{ type: "text", value: title }]),
               element("p", [{ type: "text", value: embed.url }]),
             ]),
           ],
