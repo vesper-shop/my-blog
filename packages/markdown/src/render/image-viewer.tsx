@@ -52,15 +52,12 @@ export function ImageViewer({
   children: ReactNode;
 }) {
   const popup = useRef<HTMLDivElement>(null);
-  const swipe = useRef<number | null>(null);
   const [revealed, setRevealed] = useState<string[]>([]);
-  const [detailed, setDetailed] = useState(true);
   const [closing, setClosing] = useState(false);
   if (closing && photo === null) setClosing(false);
   const viewable = images.filter(({ blurred, src }) => !blurred || revealed.includes(src));
   const position = viewable.findIndex((image) => image.photo === photo);
   const current = viewable[position];
-  const described = viewable.some(({ address, caption }) => address !== null || caption !== "");
   const step = (offset: number) => {
     const next = viewable[(position + offset + viewable.length) % viewable.length];
     if (next) onPhotoChange(next.photo);
@@ -102,87 +99,115 @@ export function ImageViewer({
             }}
           >
             {current && (
-              <>
-                <span className="image-viewer-count" aria-live="polite">
-                  {position + 1} / {viewable.length}
-                </span>
-                <div className="image-viewer-rail">
-                  <Dialog.Close render={<Control label={labels.closeImage} />}>
-                    <X aria-hidden="true" />
-                  </Dialog.Close>
-                  {described && (
-                    <Control
-                      className="max-lg:hidden"
-                      label={labels.imageDetails}
-                      aria-pressed={detailed}
-                      onClick={() => setDetailed(!detailed)}
-                    >
-                      <Info aria-hidden="true" />
-                    </Control>
-                  )}
-                  <ShareControl key={current.photo} labels={labels} />
-                </div>
-                <div className="image-viewer-spread" data-detailed={described && detailed}>
-                  <div
-                    className="image-viewer-stage"
-                    onClick={(event) => {
-                      if (event.target === event.currentTarget) close();
-                    }}
-                    onPointerDown={(event) => {
-                      swipe.current = event.pointerType === "mouse" ? null : event.clientX;
-                    }}
-                    onPointerUp={(event) => {
-                      if (swipe.current === null) return;
-                      const distance = event.clientX - swipe.current;
-                      swipe.current = null;
-                      if (Math.abs(distance) > swipeDistance) step(distance < 0 ? 1 : -1);
-                    }}
-                  >
-                    <img
-                      key={current.src}
-                      src={current.address === null ? current.src : `${current.address}/original`}
-                      style={
-                        current.address === null ? {} : { backgroundImage: `url("${current.src}")` }
-                      }
-                      alt={current.alt}
-                      draggable={false}
-                      referrerPolicy="no-referrer"
-                    />
-                  </div>
-                  <PhotoDetails key={current.src} image={current} />
-                </div>
-                {viewable.length > 1 && (
-                  <>
-                    <Control
-                      className="image-viewer-step"
-                      label={labels.previousImage}
-                      onClick={() => step(-1)}
-                    >
-                      <ChevronLeft aria-hidden="true" />
-                    </Control>
-                    <Control
-                      className="image-viewer-step"
-                      label={labels.nextImage}
-                      onClick={() => step(1)}
-                    >
-                      <ChevronRight aria-hidden="true" />
-                    </Control>
-                  </>
-                )}
-                {viewable.length > 1 && (
-                  <ImageStrip
-                    images={viewable}
-                    position={position}
-                    label={labels.openImage}
-                    onPhotoChange={onPhotoChange}
-                  />
-                )}
-              </>
+              <ImagePanel
+                images={viewable}
+                position={position}
+                current={current}
+                labels={labels}
+                onStep={step}
+                onClose={close}
+                onPhotoChange={onPhotoChange}
+              />
             )}
           </Dialog.Popup>
         </Dialog.Portal>
       </Dialog.Root>
     </ImageViewerContext>
+  );
+}
+
+function ImagePanel({
+  images,
+  position,
+  current,
+  labels,
+  onStep,
+  onClose,
+  onPhotoChange,
+}: {
+  images: ArticleImage[];
+  position: number;
+  current: ArticleImage;
+  labels: ImageGalleryLabels;
+  onStep: (offset: number) => void;
+  onClose: () => void;
+  onPhotoChange: (photo: string) => void;
+}) {
+  const swipe = useRef<number | null>(null);
+  const [detailed, setDetailed] = useState(true);
+  const described = images.some(({ address, caption }) => address !== null || caption !== "");
+
+  return (
+    <>
+      <span className="image-viewer-count" aria-live="polite">
+        {position + 1} / {images.length}
+      </span>
+      <div className="image-viewer-rail">
+        <Dialog.Close render={<Control label={labels.closeImage} />}>
+          <X aria-hidden="true" />
+        </Dialog.Close>
+        {described && (
+          <Control
+            className="max-lg:hidden"
+            label={labels.imageDetails}
+            aria-pressed={detailed}
+            onClick={() => setDetailed(!detailed)}
+          >
+            <Info aria-hidden="true" />
+          </Control>
+        )}
+        <ShareControl key={current.photo} labels={labels} />
+      </div>
+      <div className="image-viewer-spread" data-detailed={described && detailed}>
+        <div
+          className="image-viewer-stage"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) onClose();
+          }}
+          onPointerDown={(event) => {
+            swipe.current = event.pointerType === "mouse" ? null : event.clientX;
+          }}
+          onPointerUp={(event) => {
+            if (swipe.current === null) return;
+            const distance = event.clientX - swipe.current;
+            swipe.current = null;
+            if (Math.abs(distance) > swipeDistance) onStep(distance < 0 ? 1 : -1);
+          }}
+        >
+          <img
+            key={current.src}
+            src={current.address === null ? current.src : `${current.address}/original`}
+            style={current.address === null ? {} : { backgroundImage: `url("${current.src}")` }}
+            alt={current.alt}
+            draggable={false}
+            referrerPolicy="no-referrer"
+          />
+        </div>
+        <PhotoDetails key={current.src} image={current} />
+      </div>
+      {images.length > 1 && (
+        <>
+          <Control
+            className="image-viewer-step"
+            label={labels.previousImage}
+            onClick={() => onStep(-1)}
+          >
+            <ChevronLeft aria-hidden="true" />
+          </Control>
+          <Control className="image-viewer-step" label={labels.nextImage} onClick={() => onStep(1)}>
+            <ChevronRight aria-hidden="true" />
+          </Control>
+        </>
+      )}
+      {images.length > 1 && (
+        <ImageStrip
+          images={images}
+          position={position}
+          label={labels.openImage}
+          onPhotoChange={onPhotoChange}
+        />
+      )}
+    </>
   );
 }
 

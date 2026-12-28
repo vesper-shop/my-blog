@@ -37,3 +37,19 @@ test("one viewer for every image of an article", async ({ context, page }) => {
   await expect(viewer).toHaveCount(0);
   await expect(page).toHaveURL(/22222222-2222-4222-8222-222222222222\?lang=zh$/u);
 });
+
+test("photo details shown again after reopening the viewer", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name.includes("phone"), "Phones keep the details below the photo");
+  await serveMedia(page);
+  await page.goto("/articles/22222222-2222-4222-8222-222222222222?lang=zh");
+  await page.waitForLoadState("networkidle");
+  const image = page.getByRole("button", { name: "查看大图" }).first();
+  const details = page.getByRole("button", { name: "图片信息" });
+  await image.click();
+  await details.click();
+  await expect(details).toHaveAttribute("aria-pressed", "false");
+  await page.keyboard.press("Escape");
+  await expect(details).toHaveCount(0);
+  await image.click();
+  await expect(details).toHaveAttribute("aria-pressed", "true");
+});

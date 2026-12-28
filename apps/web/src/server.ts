@@ -1,4 +1,5 @@
 import handler from "@tanstack/react-start/server-entry";
+import { env } from "cloudflare:workers";
 
 import { withRequestScope } from "@/request";
 import { readIndex } from "./articles/persistence/store";
@@ -32,7 +33,7 @@ async function render(request: Request, url: URL) {
   return response;
 }
 
-async function serve(request: Request, env: CloudflareEnv, ctx: ExecutionContext) {
+async function serve(request: Request, ctx: ExecutionContext) {
   const url = new URL(request.url);
   if (request.method === "GET" && url.pathname === "/__void/ready")
     return Response.json(
@@ -91,5 +92,5 @@ async function serve(request: Request, env: CloudflareEnv, ctx: ExecutionContext
 }
 
 export default {
-  fetch: (request, env, ctx) => withRequestScope(() => serve(request, env, ctx)),
+  fetch: (request, _env, ctx) => withRequestScope(() => serve(request, ctx)),
 } satisfies ExportedHandler<CloudflareEnv>;

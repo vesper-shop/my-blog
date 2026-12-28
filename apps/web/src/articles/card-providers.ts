@@ -231,6 +231,7 @@ export type CardProvider = {
   accept: string;
   redirects: boolean;
   contentTypes: readonly string[];
+  headOnly: boolean;
   ttl: number;
   unavailable: string;
   parse(text: string, address: URL): unknown;
@@ -245,6 +246,7 @@ export const cardProviders = {
     accept: "application/json",
     redirects: true,
     contentTypes: [],
+    headOnly: false,
     ttl: 86400,
     unavailable: "Repository details are unavailable. Open GitHub to view the repository.",
     parse: (text) => repository.parse(JSON.parse(text)),
@@ -263,6 +265,7 @@ export const cardProviders = {
     accept: "application/json",
     redirects: false,
     contentTypes: [],
+    headOnly: false,
     ttl: 300,
     unavailable: "Stock prices are unavailable. Open Yahoo Finance to view the quote.",
     parse: (text) => JSON.parse(text),
@@ -274,6 +277,7 @@ export const cardProviders = {
     accept: "text/html, application/xhtml+xml",
     redirects: true,
     contentTypes: ["text/html", "application/xhtml+xml"],
+    headOnly: true,
     ttl: 3600,
     unavailable: "Link preview is unavailable. Open the source to read the page.",
     parse: parseLink,
@@ -285,6 +289,7 @@ export const cardProviders = {
     accept: "text/html",
     redirects: false,
     contentTypes: ["text/html"],
+    headOnly: false,
     ttl: 3600,
     unavailable: "Telegram post is unavailable. Open Telegram to read the post.",
     parse: parseTelegram,
@@ -296,6 +301,7 @@ export const cardProviders = {
     accept: "text/html",
     redirects: false,
     contentTypes: ["text/html"],
+    headOnly: false,
     ttl: 3600,
     unavailable: "This memo is unavailable. Open My Memos to read it.",
     parse: parseMemo,
@@ -307,6 +313,7 @@ export const cardProviders = {
     accept: "application/json",
     redirects: false,
     contentTypes: ["application/json"],
+    headOnly: false,
     ttl: 3600,
     unavailable: "This photo is unavailable. Open My Moment to view it.",
     parse: (text) => momentPhotoSchema.parse(JSON.parse(text)),

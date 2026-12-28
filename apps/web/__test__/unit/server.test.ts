@@ -29,7 +29,7 @@ const html = (headers: Record<string, string> = {}) =>
 const fetchPage = (url: string, init: RequestInit = {}): Promise<Response> =>
   Reflect.apply(worker.fetch, worker, [
     new Request(url, init),
-    env,
+    { ...env },
     { waitUntil: state.waitUntil },
   ]);
 
@@ -97,6 +97,11 @@ describe("worker entry", () => {
     expect(second.headers.get("cache-control")).toBe("private, no-cache");
     expect([first.headers.get("vary"), second.headers.get("vary")]).toEqual(["Accept", "Accept"]);
     expect(state.render).toHaveBeenCalledOnce();
+  });
+
+  it("index shared with the page", async () => {
+    await fetchPage("https://knowledge.example/articles/public");
+    expect(state.readIndex.mock.calls[0]?.[0]).toBe(env);
   });
 
   it("negotiates article Markdown", async () => {

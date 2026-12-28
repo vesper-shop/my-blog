@@ -138,6 +138,38 @@ it("uses page metadata when OG fields are absent and discards executable images"
   expect(card).not.toContain('"tagName":"img"');
 });
 
+it("link preview from the head of a large page", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(
+      async () =>
+        new Response(`<head><title>Large page</title></head><body>${"text ".repeat(200_000)}`, {
+          headers: { "content-type": "text/html" },
+        }),
+    ),
+  );
+  expect(
+    JSON.stringify(
+      await readEmbed({ kind: "link", url: "https://example.com/large", align: "wide" }),
+    ),
+  ).toContain("Large page");
+});
+
+it("unavailable card after a timeout inside the response", async () => {
+  const body = new ReadableStream({
+    pull: (controller) => controller.error(new DOMException("Timed out", "TimeoutError")),
+  });
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => new Response(body, { headers: { "content-type": "text/html" } })),
+  );
+  expect(
+    JSON.stringify(
+      await readEmbed({ kind: "link", url: "https://example.com/slow", align: "wide" }),
+    ),
+  ).toContain("Link preview is unavailable");
+});
+
 it("rejects local links and redirects before fetching their destination", async () => {
   const fetcher = vi
     .fn()
@@ -451,7 +483,7 @@ it("tweet request and cache", async () => {
   if (card.kind !== "tweet") throw new Error("Expected a tweet");
   const stored = JSON.stringify(card.tweet);
   expect(repositoryCache.put).toHaveBeenCalledExactlyOnceWith("embed:twitter:12345", stored, {
-    expirationTtl: 3600,
+    expirationTtl: 604_800,
   });
 });
 

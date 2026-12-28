@@ -46,7 +46,7 @@ const readCard = requestCache(async (kind: CardProviderKind, id: string): Promis
       try {
         response = await fetch(address.href, options);
       } catch (error) {
-        if (error instanceof TypeError || error instanceof DOMException)
+        if (error instanceof TypeError)
           throw new ProviderError("Provider request failed", { cause: error });
         throw error;
       }
@@ -69,17 +69,12 @@ const readCard = requestCache(async (kind: CardProviderKind, id: string): Promis
     }
     if (!response.ok) throw new ProviderError("Provider request failed");
     if (!response.body) throw new ProviderError("Provider response is empty");
-    let size = 0;
-    const body = response.body.pipeThrough(
-      new TransformStream<Uint8Array, Uint8Array>({
-        transform(chunk, controller) {
-          size += chunk.byteLength;
-          if (size > 524288) throw new ProviderError("Provider response is too large");
-          controller.enqueue(chunk);
-        },
-      }),
-    );
-    const text = await new Response(body).text();
+    let text = "";
+    for await (const chunk of response.body.pipeThrough(new TextDecoderStream())) {
+      text += chunk;
+      if (provider.headOnly && text.includes("</head>")) break;
+      if (text.length > 524288) throw new ProviderError("Provider response is too large");
+    }
     let data: unknown;
     try {
       data = provider.parse(text, address);
@@ -92,7 +87,12 @@ const readCard = requestCache(async (kind: CardProviderKind, id: string): Promis
     await env.KNOWLEDGE_CACHE.put(cacheKey, JSON.stringify(data), { expirationTtl: provider.ttl });
     return card;
   } catch (error) {
-    if (!(error instanceof ProviderError) && !(error instanceof z.ZodError)) throw error;
+    if (
+      !(error instanceof ProviderError) &&
+      !(error instanceof z.ZodError) &&
+      !(error instanceof DOMException)
+    )
+      throw error;
     return { kind: "error", message: provider.unavailable };
   }
 });
@@ -103,7 +103,7 @@ const readTweet = requestCache(async (id: string): Promise<Tweet | null> => {
   if (cached) return cached;
   const tweet = await fetchTweet(id);
   if (!tweet) return null;
-  await env.KNOWLEDGE_CACHE.put(key, JSON.stringify(tweet), { expirationTtl: 3600 });
+  await env.KNOWLEDGE_CACHE.put(key, JSON.stringify(tweet), { expirationTtl: 604_800 });
   return tweet;
 });
 
