@@ -159,7 +159,7 @@ test("copies code and reads a native Twitter card", async ({
   await expect(button).toBeFocused();
   await button.press("Enter");
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(source);
-  await expect(page.getByText("代码已复制", { exact: true })).toBeVisible();
+  await expect(button).toHaveAttribute("aria-label", "代码已复制");
   await page.evaluate(() => {
     Object.defineProperty(navigator.clipboard, "writeText", {
       configurable: true,

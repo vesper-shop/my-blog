@@ -3,8 +3,8 @@ import { useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { visit } from "unist-util-visit";
 
 import { Button } from "@my-blog/ui/components/button";
-import { toast } from "@my-blog/ui/components/toast";
-import { ChevronLeft, ChevronRight, Info, Share2, X } from "@my-blog/ui/icons";
+import { Check, ChevronLeft, ChevronRight, Info, Share2, X } from "@my-blog/ui/icons";
+import { useCopy } from "@my-blog/ui/lib/use-copy";
 
 import type { ArtifactElement, CompiledMarkdown } from "../artifact";
 import { momentAddress } from "../moment";
@@ -70,11 +70,6 @@ export function ImageViewer({
     setClosing(true);
     onPhotoChange(null);
   };
-  const share = () =>
-    navigator.clipboard.writeText(window.location.href).then(
-      () => toast.add({ id: "image-link", title: labels.linkCopied }),
-      () => toast.add({ id: "image-link", title: labels.linkCopyFailed }),
-    );
 
   return (
     <ImageViewerContext
@@ -125,9 +120,7 @@ export function ImageViewer({
                       <Info aria-hidden="true" />
                     </Control>
                   )}
-                  <Control label={labels.copyLink} onClick={() => void share()}>
-                    <Share2 aria-hidden="true" />
-                  </Control>
+                  <ShareControl key={current.photo} labels={labels} />
                 </div>
                 <div className="image-viewer-spread" data-detailed={described && detailed}>
                   <div
@@ -196,6 +189,22 @@ export function ImageViewer({
 const Control = ({ label, ...props }: ComponentProps<typeof Button> & { label: string }) => (
   <Button size="icon" variant="outline" aria-label={label} title={label} {...props} />
 );
+
+function ShareControl({ labels }: { labels: ImageGalleryLabels }) {
+  const { copied, copy } = useCopy(labels.linkCopyFailed);
+  return (
+    <Control
+      label={copied ? labels.linkCopied : labels.copyLink}
+      onClick={() => void copy(window.location.href)}
+    >
+      {copied ? (
+        <Check aria-hidden="true" className="text-matcha" />
+      ) : (
+        <Share2 aria-hidden="true" />
+      )}
+    </Control>
+  );
+}
 
 const centerThumbnail = (thumbnail: HTMLButtonElement | null) => {
   if (thumbnail) thumbnail.scrollIntoView({ inline: "center", block: "nearest" });

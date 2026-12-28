@@ -685,10 +685,11 @@ test("keeps navigation compact and copies a clean article link", async ({
   await expect(page.getByRole("link", { name: "新建", exact: true })).toHaveCount(0);
   await page.goto("/articles/11111111-1111-4111-8111-111111111111?from=explore#source");
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  const share = page.getByRole("button", { name: "复制链接", exact: true });
+  const share = page.locator(".article-copy");
+  await expect(share).toHaveAccessibleName("复制链接");
   await share.click();
   await expect(share.locator(".lucide-check")).toBeVisible();
-  await expect(page.getByText("链接已复制", { exact: true })).toBeVisible();
+  await expect(share).toHaveAccessibleName("链接已复制");
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
     new URL("/articles/11111111-1111-4111-8111-111111111111", page.url()).href,
   );

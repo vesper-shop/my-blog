@@ -448,9 +448,6 @@
 .article-copy {
   cursor: pointer;
 }
-.article-copy:disabled {
-  cursor: wait;
-}
 
 .site-shell {
   width: 100%;

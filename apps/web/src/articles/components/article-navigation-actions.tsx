@@ -2,7 +2,7 @@ import { useContext, useEffect, useState, type ReactNode } from "react";
 import { ArticleReturnContext } from "./reading-trail";
 import { Check, Pencil, Share2, Undo2 } from "@my-blog/ui/icons";
 
-import { toast } from "@my-blog/ui/components/toast";
+import { useCopy } from "@my-blog/ui/lib/use-copy";
 
 import { LanguageAction } from "@/i18n/components/language-action";
 import { IntentLink } from "@/shell/intent-link";
@@ -37,7 +37,7 @@ export function ArticleNavigationActions({
   edit,
   messages,
 }: ArticleNavigationActionsProps) {
-  const [share, setShare] = useState<"idle" | "copying" | "copied">("idle");
+  const { copied, copy } = useCopy(messages.linkCopyFailed);
   const [fragment, setFragment] = useState("");
   useEffect(() => {
     const updateFragment = () => setFragment(window.location.hash);
@@ -45,34 +45,16 @@ export function ArticleNavigationActions({
     window.addEventListener("hashchange", updateFragment);
     return () => window.removeEventListener("hashchange", updateFragment);
   }, []);
-  useEffect(() => {
-    if (share !== "copied") return;
-    const timeout = window.setTimeout(() => setShare("idle"), 2000);
-    return () => window.clearTimeout(timeout);
-  }, [share]);
-  async function copyLink() {
-    setShare("copying");
-    try {
-      await navigator.clipboard.writeText(new URL(articleHref, window.location.origin).href);
-      setShare("copied");
-      toast.add({ id: "article-link", title: messages.linkCopied });
-    } catch (error) {
-      setShare("idle");
-      if (!(error instanceof DOMException) || error.name !== "NotAllowedError") throw error;
-      toast.add({ id: "article-link", title: messages.linkCopyFailed });
-    }
-  }
   return (
     <div className="article-reading-actions">
       <div className="article-share">
         <button
           type="button"
           className="article-copy"
-          aria-label={messages.copyLink}
-          disabled={share === "copying"}
-          onClick={() => void copyLink()}
+          aria-label={copied ? messages.linkCopied : messages.copyLink}
+          onClick={() => void copy(new URL(articleHref, window.location.origin).href)}
         >
-          {share === "copied" ? (
+          {copied ? (
             <Check aria-hidden="true" className="text-matcha" />
           ) : (
             <Share2 aria-hidden="true" />

@@ -3,7 +3,8 @@ import { expect, test } from "@playwright/test";
 
 import { serveMedia } from "./media";
 
-test("one viewer for every image of an article", async ({ page }) => {
+test("one viewer for every image of an article", async ({ context, page }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await serveMedia(page);
   await page.goto("/articles/22222222-2222-4222-8222-222222222222?lang=zh");
   await page.waitForLoadState("networkidle");
@@ -27,6 +28,10 @@ test("one viewer for every image of an article", async ({ page }) => {
   expect((await new AxeBuilder({ page }).include(".image-viewer").analyze()).violations).toEqual(
     [],
   );
+
+  await viewer.getByRole("button", { name: "复制链接" }).click();
+  await expect(viewer.getByRole("button", { name: "链接已复制" })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/photo=2$/u);
 
   await viewer.getByRole("button", { name: "关闭图片" }).dblclick();
   await expect(viewer).toHaveCount(0);
