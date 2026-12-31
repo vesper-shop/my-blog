@@ -81,4 +81,10 @@ regressed.
 - Do not casually add helpers, fallbacks, assertions, unsafe types, unsafe casts, or snake_case names.
 - Do not copy code, skills, fonts, templates, or assets without license review.
 - Use Vite Plus for formatting, linting, type checking, and unit tests; do not add parallel tools.
+- Do not add unit tests after the code is written. Prefer end-to-end tests of whole features that
+  leave a repeatable result. To test a part alone, first list how it can fail, then write the code.
+- Before adding complexity for a speculative or very unlikely race or security edge case, explain
+  the concrete failure, its likelihood and the cost, and get agreement.
+- Put a rule in types, lint or a test when it can be checked there. Keep prose for judgment calls,
+  and delete text that restates code.
 - Preserve user changes and report only checks actually run.
